@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import UploadBox from '@/components/common/UploadBox';
 import CandidateCard from '@/components/common/CandidateCard';
-import { Card } from '@/components/ui/card';
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
 
 
@@ -128,21 +127,21 @@ export default function Jobs() {
           )}
         </div>
         
-        <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+        <div className="bg-white border border-gray-200 rounded-xl p-4 md:p-6 shadow-sm">
           {jobConfig ? (
             <>
-              <div className="flex items-start justify-between">
+              <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
-                    <span className="material-symbols-outlined text-3xl">work</span>
+                  <div className="w-12 h-12 md:w-14 md:h-14 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 flex-shrink-0">
+                    <span className="material-symbols-outlined text-2xl md:text-3xl">work</span>
                   </div>
-                  <div>
-                    <h4 className="text-xl font-bold text-gray-900 leading-tight">{jobConfig.title}</h4>
-                    <p className="text-sm text-gray-500 mt-1">{jobConfig.department} • Full-time • Remote</p>
+                  <div className="min-w-0">
+                    <h4 className="text-lg md:text-xl font-bold text-gray-900 leading-tight truncate">{jobConfig.title}</h4>
+                    <p className="text-xs md:text-sm text-gray-500 mt-1">{jobConfig.department} • Full-time • Remote</p>
                   </div>
                 </div>
-                <div className="bg-gray-100 px-3 py-1 rounded-lg">
-                  <span className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">EXTRACTED</span>
+                <div className="bg-gray-100 px-3 py-1 rounded-lg self-start">
+                  <span className="text-[10px] md:text-[11px] font-bold text-gray-500 uppercase tracking-widest">EXTRACTED</span>
                 </div>
               </div>
               

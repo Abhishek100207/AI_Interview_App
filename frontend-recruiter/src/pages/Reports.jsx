@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { Link } from 'react-router-dom';
 
 export default function Reports() {
@@ -33,10 +33,11 @@ export default function Reports() {
         </div>
       </div>
 
-      {/* Reports Table Card */}
+      {/* Reports View */}
       <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[800px]">
+        {/* Desktop Table View */}
+        <div className="hidden lg:block overflow-x-auto">
+          <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-100">
                 <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">Candidate</th>
@@ -93,6 +94,52 @@ export default function Reports() {
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Card View */}
+        <div className="lg:hidden divide-y divide-gray-100">
+          {reports.map((report) => (
+            <div key={report.id} className="p-4 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-gray-100 overflow-hidden border border-gray-100">
+                    <img alt={report.name} className="w-full h-full object-cover" src={report.img} />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-gray-900">{report.name}</div>
+                    <div className="text-[11px] text-gray-500">{report.role}</div>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className={`text-lg font-bold ${report.score > 80 ? 'text-blue-600' : 'text-gray-900'}`}>
+                    {report.score}
+                  </div>
+                  <div className="text-[9px] font-bold text-gray-400 uppercase tracking-tight">{report.match}</div>
+                </div>
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border ${
+                  report.status === 'Recommended' 
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-100' 
+                    : 'bg-gray-50 text-gray-500 border-gray-100'
+                }`}>
+                  {report.status}
+                </span>
+                <div className="flex items-center gap-2">
+                  <Link 
+                    to={`/report/${report.id}`}
+                    className="px-4 py-2 text-xs font-bold text-blue-600 border border-blue-100 rounded-lg bg-blue-50"
+                  >
+                    View Report
+                  </Link>
+                  <button className="p-2 text-gray-400">
+                    <span className="material-symbols-outlined text-[20px]">delete</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

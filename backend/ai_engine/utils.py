@@ -39,8 +39,10 @@ class DocumentExtractor:
                 if isinstance(content, bytes):
                     return content.decode('utf-8')
                 return content
-            except:
-                raise ValueError(f"Unsupported file extension: {ext}")
+            except UnicodeDecodeError:
+                raise ValueError(f"Failed to decode text file with UTF-8. Please ensure the file is encoded correctly.")
+            except Exception as e:
+                raise ValueError(f"Unsupported file extension: {ext} or error reading file: {str(e)}")
 
     @staticmethod
     def _extract_from_pdf(file_stream):

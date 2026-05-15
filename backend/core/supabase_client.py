@@ -7,15 +7,24 @@ class SupabaseService:
     def __init__(self):
         self.url = getattr(settings, "SUPABASE_URL", None)
         self.key = getattr(settings, "SUPABASE_KEY", None)
-        if not self.url or not self.key:
-            raise ValueError("SUPABASE_URL and SUPABASE_KEY must be set in Django settings")
-        self.client: Client = create_client(self.url, self.key)
+        if not self.url or not self.key or self.url == "your-supabase-url":
+            print("WARNING: SUPABASE_URL and SUPABASE_KEY are not set correctly. Supabase features will be disabled.")
+            self.client = None
+            return
+        try:
+            self.client: Client = create_client(self.url, self.key)
+        except Exception as e:
+            print(f"WARNING: Failed to initialize Supabase client: {e}. Supabase features will be disabled.")
+            self.client = None
 
     def upload_file(self, file_obj, bucket_name: str, remote_path: str):
         """
         Uploads a file object to Supabase Storage.
         Returns the public URL of the uploaded file.
         """
+        if not self.client:
+            print("ERROR: Supabase client is not initialized. File upload skipped.")
+            return "https://placeholder-url.com/missing-config"
         # Ensure the bucket exists or is handled
         # Note: bucket creation is usually done manually, but we try to upload
         
@@ -44,6 +53,9 @@ class SupabaseService:
         """
         Saves screening metadata to the 'screenings' table.
         """
+        if not self.client:
+            print("ERROR: Supabase client is not initialized. Metadata saving skipped.")
+            return None
         response = self.client.table("screenings").insert(data).execute()
         return response.data
 

@@ -1,4 +1,4 @@
-import React from 'react';
+
 
 export default function Dashboard() {
   const stats = [
@@ -18,8 +18,8 @@ export default function Dashboard() {
 
       {/* Page Title */}
       <div>
-        <h1 className="text-2xl font-semibold text-gray-900">Dashboard</h1>
-        <p className="text-sm text-gray-500 mt-1">Welcome back. Here's what's happening with your hiring pipeline today.</p>
+        <h1 className="text-xl md:text-2xl font-bold text-gray-900">Dashboard</h1>
+        <p className="text-xs md:text-sm text-gray-500 mt-1">Welcome back. Here's what's happening with your hiring pipeline today.</p>
       </div>
 
       {/* Stats Cards Row */}

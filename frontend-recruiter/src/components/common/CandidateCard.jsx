@@ -1,12 +1,12 @@
-import React from 'react';
+import { useState } from 'react';
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1';
 
 export default function CandidateCard({ candidate, jobTitle }) {
-  if (!candidate) return null;
+  const [scheduling, setScheduling] = useState(false);
+  const [scheduled, setScheduled] = useState(false);
+  const [error, setError] = useState(null);
 
-  const [scheduling, setScheduling] = React.useState(false);
-  const [scheduled, setScheduled] = React.useState(false);
-  const [error, setError] = React.useState(null);
+  if (!candidate) return null;
 
   const {
     name = "Pending Analysis",
@@ -39,7 +39,7 @@ export default function CandidateCard({ candidate, jobTitle }) {
       } else {
         setError(data.error || 'Failed to schedule');
       }
-    } catch (err) {
+    } catch {
       setError('Connection failed');
     } finally {
       setScheduling(false);
@@ -68,7 +68,7 @@ export default function CandidateCard({ candidate, jobTitle }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8 bg-gray-50/50 p-4 rounded-xl lg:bg-transparent lg:p-0">
             <div>
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Status</p>
               <div className="text-sm font-semibold text-gray-700 flex items-center gap-1.5">
@@ -78,7 +78,7 @@ export default function CandidateCard({ candidate, jobTitle }) {
             </div>
             <div>
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Match</p>
-              <div className={`text-xs font-bold px-2 py-0.5 rounded border inline-block ${ats_score >= 70 ? 'text-emerald-600 bg-emerald-50 border-emerald-100' : 'text-amber-600 bg-amber-50 border-amber-100'}`}>
+              <div className={`text-[10px] font-bold px-2 py-0.5 rounded border inline-block ${ats_score >= 70 ? 'text-emerald-600 bg-emerald-50 border-emerald-100' : 'text-amber-600 bg-amber-50 border-amber-100'}`}>
                 {ats_score >= 80 ? 'EXCELLENT' : ats_score >= 60 ? 'SUITABLE' : 'POTENTIAL'}
               </div>
             </div>
@@ -93,7 +93,7 @@ export default function CandidateCard({ candidate, jobTitle }) {
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
             <h5 className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-3">Key Highlights</h5>
             <ul className="space-y-2">
@@ -117,13 +117,13 @@ export default function CandidateCard({ candidate, jobTitle }) {
             {error && <p className="text-[10px] text-red-500 mt-2 font-bold uppercase">{error}</p>}
           </div>
           <div className="flex flex-col justify-center gap-3">
-            <button className="w-full py-2.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50">
+            <button className="w-full py-3 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50">
               View Full AI Report
             </button>
             <button 
               onClick={handleSchedule}
               disabled={scheduling || scheduled}
-              className={`w-full py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
+              className={`w-full py-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${
                 scheduled 
                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
                   : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
