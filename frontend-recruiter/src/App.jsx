@@ -7,12 +7,14 @@ import Reports from './pages/Reports';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import ReportDetail from './pages/ReportDetail';
 import Profile from './pages/Profile';
-
+import CandidateInterview from './pages/CandidateInterview';
 
 function App() {
   return (
     <Router>
       <Routes>
+        {/* Public candidate interview route – no auth wrapper */}
+        <Route path="/interview/:token" element={<CandidateInterview />} />
         <Route path="/" element={<Login />} />
         
         <Route element={<ProtectedRoute />}>
@@ -22,7 +24,6 @@ function App() {
             <Route path="/reports" element={<Reports />} />
             <Route path="/report/:id" element={<ReportDetail />} />
             <Route path="/profile" element={<Profile />} />
-
           </Route>
         </Route>
       </Routes>
