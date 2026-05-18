@@ -5,13 +5,13 @@ from decouple import config
 
 class GroqAIService:
     """
-    AI service powered by Groq (llama3-70b-8192 by default).
+    AI service powered by Groq (llama-3.3-70b-versatile by default).
     Drop-in replacement for GeminiExtractionService.
     """
 
     def __init__(self):
         self.client = Groq(api_key=config('GROQ_API_KEY'))
-        self.model = config('GROQ_MODEL', default='llama3-70b-8192')
+        self.model = config('GROQ_MODEL', default='llama-3.3-70b-versatile')
 
     # ------------------------------------------------------------------ #
     # Internal helpers

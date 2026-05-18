@@ -62,6 +62,12 @@ class InviteCandidateView(APIView):
         # Link 2: permanent recruiter tracking link
         tracking_link = f"{settings.FRONTEND_URL}/recruiter/interviews/{session_token}/track"
 
+        # Configuration fields
+        interview_type = request.data.get('interview_type', 'Technical Interview')
+        difficulty = request.data.get('difficulty', 'Medium')
+        duration = request.data.get('duration', 30)
+        config = request.data.get('config', {})
+
         interview = Interview.objects.create(
             job=job,
             candidate=user,
@@ -69,7 +75,11 @@ class InviteCandidateView(APIView):
             link1=invite_link,
             link2=tracking_link,
             link1_expiry=timezone.now() + timedelta(hours=settings.SESSION_LINK_EXPIRY_HOURS),
-            resume_text=resume_text
+            resume_text=resume_text,
+            interview_type=interview_type,
+            difficulty=difficulty,
+            duration=duration,
+            config=config
         )
 
         # Send Email with credentials and both links
@@ -130,7 +140,7 @@ class InterviewViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         if user.role == 'recruiter':
-            return Interview.objects.filter(job__recruiter=user)
+            return Interview.objects.filter(job__recruiter=user).order_by('-ats_score', '-created_at')
         elif user.role == 'candidate':
-            return Interview.objects.filter(candidate=user)
+            return Interview.objects.filter(candidate=user).order_by('-created_at')
         return Interview.objects.none()

@@ -23,9 +23,9 @@ export default function Dashboard() {
       </div>
 
       {/* Stats Cards Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         {stats.map((stat, i) => (
-          <div key={i} className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex flex-col gap-4">
+          <div key={i} className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-5 flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <div className={`${stat.bg} ${stat.color} p-2 rounded-lg`}>
                 <span className="material-symbols-outlined text-[24px]">{stat.icon}</span>
@@ -44,7 +44,7 @@ export default function Dashboard() {
 
       {/* Recent Activity Card */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div className="px-4 md:px-6 py-4 border-b border-gray-100 flex items-center justify-between">
           <h2 className="text-lg font-medium text-gray-900">Recent Activity</h2>
           <button className="text-sm text-blue-600 font-semibold hover:underline">
             View All
@@ -52,7 +52,7 @@ export default function Dashboard() {
         </div>
         <div className="divide-y divide-gray-100">
           {activities.map((activity, i) => (
-            <div key={i} className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50 transition-colors cursor-pointer">
+            <div key={i} className="px-4 md:px-6 py-4 flex items-center gap-4 hover:bg-gray-50 transition-colors cursor-pointer">
               <div className={`${activity.iconBg} ${activity.iconColor} w-10 h-10 rounded-full flex items-center justify-center shrink-0`}>
                 <span className="material-symbols-outlined text-[20px]">{activity.icon}</span>
               </div>

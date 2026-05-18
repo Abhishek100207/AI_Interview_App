@@ -6,7 +6,7 @@ export default function Reports() {
     { id: 1, name: 'Alex Rivera', role: 'Senior Product Designer', score: 94, match: 'Expert Match', status: 'Recommended', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuARanqoW5FwXuaV0ngngUsli2LXSKAOTOrjQlDYbV16jeFegnIMaXwH1_Da-gPFyNj3M2d-ySzVkat2UlI4W5M0HcuGf9KuAJAH2nW2Di8-k-_XbVYdh38V3Wpo9VRQIn2rXqHUfk_4Mi_CS5jZTsW48UtO-_kqxshaoKgKbYFCkDO4gh7UOfyfQhrSSZXQdq-hjRLE9SfKMvIUsdKchQV4gWx7up5qMUBGtICSi7aPz1SZ9O1xWS9S95S4Gk7sirBFWHVCKkqstSs' },
     { id: 2, name: 'Sarah Jenkins', role: 'Frontend Developer', score: 72, match: 'Strong Match', status: 'Recommended', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCMBx9BpqaQGC4SKXjgnmZ_WGaL0KjZwlFLR6x_Jk_MQo7asjFxNwVMhxXaGZs4wyGkWOTuTnv0XWj5_Ybmjlbdphkf1A_YXoD_ODfCT2uqD3B-Xv60ov6TzIJdP5Vh_SZk_Q58ZQNhXvU6YZg9cuMzxvfg1YsYkTeNxLnn9L0bESlHR5EXk4XoHxOqrCXtzukt1kLd2dwGeQ-GYK6Iy3Pb4qR2v5qZM_Snu0IkcdKxzF20xNfJgf8P6t-IR7NksSVo5IbKylTeDj0' },
     { id: 3, name: 'Mark Thompson', role: 'System Architect', score: 42, match: 'Low Match', status: 'Not Recommended', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCQhA5oTK_NH24E-vXEgraq45YaLOF7gNgeumsJxe3sZEVq1zweY62XEcPRKVBxrWGALul_-M9K1HayXPm4K9i-TYkMTuBOWxjechIPJGaN7TjASpJNjgg6Q0TUNJIgFSsXkk9EPKDyeFOHnuj_cxz5FFIlh2FpDvvrpyczvYWsiPxLIm0NQqGdZrQbj8tFNdpkzWnXHS8AdCggVNdQIBxZMFJ78amGlz5-F2o3hqNrIqNMTdqlumx7IOVMO1dx3vky4UqYU22f5_k' },
-  ];
+  ].sort((a, b) => b.score - a.score);
 
   return (
     <div className="space-y-6">
@@ -17,8 +17,8 @@ export default function Reports() {
           <h1 className="text-2xl font-semibold text-gray-900">Candidate Reports</h1>
           <p className="text-sm text-gray-500 mt-1">Review AI-generated analysis and interview scores for all candidates.</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="relative">
+        <div className="flex items-center gap-3 w-full md:w-auto mt-4 md:mt-0">
+          <div className="relative flex-1 md:flex-none">
             <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">search</span>
             <input 
               className="pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm w-full md:w-64 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all" 
@@ -26,9 +26,9 @@ export default function Reports() {
               type="text" 
             />
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
+          <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors shrink-0">
             <span className="material-symbols-outlined text-[20px]">filter_list</span>
-            Filter
+            <span className="hidden sm:inline">Filter</span>
           </button>
         </div>
       </div>
@@ -118,22 +118,24 @@ export default function Reports() {
                 </div>
               </div>
               
-              <div className="flex items-center justify-between">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border ${
-                  report.status === 'Recommended' 
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-100' 
-                    : 'bg-gray-50 text-gray-500 border-gray-100'
-                }`}>
-                  {report.status}
-                </span>
-                <div className="flex items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                <div className="self-start sm:self-auto">
+                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide border ${
+                    report.status === 'Recommended' 
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-100' 
+                      : 'bg-gray-50 text-gray-500 border-gray-100'
+                  }`}>
+                    {report.status}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 w-full sm:w-auto mt-2 sm:mt-0">
                   <Link 
                     to={`/report/${report.id}`}
-                    className="px-4 py-2 text-xs font-bold text-blue-600 border border-blue-100 rounded-lg bg-blue-50"
+                    className="flex-1 sm:flex-none text-center px-4 py-2.5 text-xs font-bold text-blue-600 border border-blue-100 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors"
                   >
                     View Report
                   </Link>
-                  <button className="p-2 text-gray-400">
+                  <button className="p-2.5 text-gray-400 hover:text-red-500 bg-gray-50 rounded-lg border border-gray-100 transition-colors shrink-0 flex items-center justify-center">
                     <span className="material-symbols-outlined text-[20px]">delete</span>
                   </button>
                 </div>

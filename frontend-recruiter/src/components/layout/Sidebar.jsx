@@ -64,20 +64,19 @@ export default function Sidebar() {
       </aside>
 
       {/* Mobile Bottom Nav */}
-      <nav className="lg:hidden fixed bottom-0 left-0 w-full h-16 z-50 flex justify-around items-center px-2 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] pb-safe">
-        <NavLink to="/dashboard" className={({ isActive }) => `flex flex-col items-center justify-center px-3 py-1 transition-colors ${isActive ? 'text-blue-600' : 'text-gray-500 hover:text-blue-600'}`}>
+      <nav className="lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] pb-[env(safe-area-inset-bottom)]">
+        <NavLink to="/dashboard" className={({ isActive }) => `flex flex-col items-center justify-center flex-1 py-3 transition-colors ${isActive ? 'text-blue-600' : 'text-gray-500 hover:text-blue-600'}`}>
           <span className="material-symbols-outlined mb-0.5 text-[22px]">dashboard</span>
-          <span className="text-[9px] font-bold uppercase tracking-wider">Dashboard</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider">Dashboard</span>
         </NavLink>
-        <NavLink to="/jobs" className={({ isActive }) => `flex flex-col items-center justify-center px-3 py-1 transition-colors ${isActive ? 'text-blue-600' : 'text-gray-500 hover:text-blue-600'}`}>
+        <NavLink to="/jobs" className={({ isActive }) => `flex flex-col items-center justify-center flex-1 py-3 transition-colors ${isActive ? 'text-blue-600' : 'text-gray-500 hover:text-blue-600'}`}>
           <span className="material-symbols-outlined mb-0.5 text-[22px]">work</span>
-          <span className="text-[9px] font-bold uppercase tracking-wider">Jobs</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider">Jobs</span>
         </NavLink>
-        <NavLink to="/reports" className={({ isActive }) => `flex flex-col items-center justify-center px-3 py-1 transition-colors ${isActive ? 'text-blue-600' : 'text-gray-500 hover:text-blue-600'}`}>
+        <NavLink to="/reports" className={({ isActive }) => `flex flex-col items-center justify-center flex-1 py-3 transition-colors ${isActive ? 'text-blue-600' : 'text-gray-500 hover:text-blue-600'}`}>
           <span className="material-symbols-outlined mb-0.5 text-[22px]">analytics</span>
-          <span className="text-[9px] font-bold uppercase tracking-wider">Reports</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider">Reports</span>
         </NavLink>
-
       </nav>
     </>
   );

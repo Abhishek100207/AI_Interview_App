@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useParams } from 'react-router-dom';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
 const WS_BASE = import.meta.env.VITE_WS_BASE_URL || 'ws://localhost:8000';
@@ -15,7 +15,6 @@ const STATUS_CONFIG = {
 
 export default function CandidateInterview() {
   const { token } = useParams();
-  const navigate = useNavigate();
 
   // session info
   const [sessionInfo, setSessionInfo] = useState(null);
@@ -31,96 +30,12 @@ export default function CandidateInterview() {
   const [messages, setMessages] = useState([]);
   const [totalQuestions] = useState(5);
 
-  // auth
-  const [loginForm, setLoginForm] = useState({ email: '', password: '' });
-  const [loginError, setLoginError] = useState('');
-  const [loginLoading, setLoginLoading] = useState(false);
-  const [accessToken, setAccessToken] = useState(null);
-  const [isFirstLogin, setIsFirstLogin] = useState(false);
-  const [newPassword, setNewPassword] = useState('');
-  const [resetLoading, setResetLoading] = useState(false);
 
   const wsRef = useRef(null);
   const bottomRef = useRef(null);
 
-  /* ── Validate session token on mount ─────────────────────────────── */
-  useEffect(() => {
-    fetch(`${API_BASE}/interviews/validate-session/${token}/`)
-      .then(r => r.json())
-      .then(data => {
-        if (data.valid) {
-          setSessionInfo(data);
-          if (data.access_token) {
-            setAccessToken(data.access_token);
-            setPhase('intro');
-            connectWs(data.access_token);
-          }
-        } else {
-          setSessionError(data.error || 'Invalid or expired session link.');
-        }
-      })
-      .catch(() => setSessionError('Could not reach the server. Please try again later.'));
-  }, [token]);
-
-  /* ── Auto-scroll chat ─────────────────────────────────────────────── */
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
-
-  /* ── Login handler ───────────────────────────────────────────────── */
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setLoginLoading(true);
-    setLoginError('');
-    try {
-      const res = await fetch(`${API_BASE}/auth/login/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: loginForm.email.trim().toLowerCase(), password: loginForm.password }),
-      });
-      const data = await res.json();
-      if (!res.ok) { setLoginError(data.detail || 'Invalid credentials.'); return; }
-      if (data.role !== 'candidate') { setLoginError('This portal is for candidates only.'); return; }
-
-      setAccessToken(data.access);
-      if (data.is_first_login) {
-        setIsFirstLogin(true);   // show password reset screen
-      } else {
-        setPhase('intro');
-        connectWs(data.access);
-      }
-    } catch {
-      setLoginError('Server connection error.');
-    } finally {
-      setLoginLoading(false);
-    }
-  };
-
-  /* ── First-login password reset ──────────────────────────────────── */
-  const handlePasswordReset = async (e) => {
-    e.preventDefault();
-    setResetLoading(true);
-    setLoginError('');
-    try {
-      const res = await fetch(`${API_BASE}/auth/password-reset/first-login/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-        body: JSON.stringify({ new_password: newPassword }),
-      });
-      const data = await res.json();
-      if (!res.ok) { setLoginError(data.error || 'Failed to reset password.'); return; }
-      setIsFirstLogin(false);
-      setPhase('intro');
-      connectWs(accessToken);
-    } catch {
-      setLoginError('Server connection error.');
-    } finally {
-      setResetLoading(false);
-    }
-  };
-
   /* ── WebSocket connection ────────────────────────────────────────── */
-  const connectWs = (jwt) => {
+  const connectWs = useCallback((jwt) => {
     setWsStatus('connecting');
     const ws = new WebSocket(`${WS_BASE}/ws/interview/${token}/?token=${jwt}`);
     wsRef.current = ws;
@@ -147,8 +62,32 @@ export default function CandidateInterview() {
     };
 
     ws.onerror = () => setWsStatus('error');
-    ws.onclose = () => { if (wsStatus !== 'completed') setWsStatus('error'); };
-  };
+    ws.onclose = () => { if (wsRef.current?.readyState === WebSocket.CLOSED && phase !== 'done') setWsStatus('error'); };
+  }, [token, phase]);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/interviews/validate-session/${token}/`)
+      .then(r => r.json())
+      .then(data => {
+        if (data.valid) {
+          setSessionInfo(data);
+          if (data.access_token) {
+            setPhase('intro');
+            connectWs(data.access_token);
+          }
+        } else {
+          setSessionError(data.error || 'Invalid or expired session link.');
+        }
+      })
+      .catch(() => setSessionError('Could not reach the server. Please try again later.'));
+  }, [token, connectWs]);
+
+  /* ── Auto-scroll chat ─────────────────────────────────────────────── */
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+
 
   /* ── Start session ───────────────────────────────────────────────── */
   const startSession = () => {
@@ -307,12 +246,12 @@ export default function CandidateInterview() {
               onKeyDown={e => { if (e.key === 'Enter' && e.ctrlKey) submitAnswer(); }}
               disabled={submitting || wsStatus !== 'active'}
             />
-            <div className="flex items-center justify-between mt-3">
-              <p className="text-slate-500 text-xs">Ctrl + Enter to submit</p>
+            <div className="flex items-center justify-between sm:justify-between mt-3">
+              <p className="text-slate-500 text-xs hidden sm:block">Ctrl + Enter to submit</p>
               <button
                 onClick={submitAnswer}
                 disabled={!answer.trim() || submitting || wsStatus !== 'active'}
-                className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition-all disabled:opacity-40 flex items-center gap-2"
+                className="w-full sm:w-auto justify-center px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition-all disabled:opacity-40 flex items-center gap-2"
               >
                 Submit
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

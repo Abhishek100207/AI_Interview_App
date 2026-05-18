@@ -4,6 +4,8 @@ export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+
+  // Profile Information State
   const [profile, setProfile] = useState({
     fullName: 'Alex Thompson',
     email: 'alex.thompson@company.com',
@@ -11,22 +13,28 @@ export default function Profile() {
     company: 'TechFlow Inc.',
     phone: '+1 (555) 0123-4567',
     location: 'San Francisco, CA',
-    experienceLevel: '8+ Years',
-    hiringDomain: 'Engineering, Product, Design',
-    teamSize: '15 members',
-    department: 'Talent Acquisition',
-    completion: 85,
-    stats: [
-      { label: 'Total Interviews', value: '1,284', icon: 'video_chat', color: 'text-blue-600', bg: 'bg-blue-50' },
-      { label: 'Candidates Hired', value: '156', icon: 'person_add', color: 'text-emerald-600', bg: 'bg-emerald-50' },
-      { label: 'Active Job Openings', value: '12', icon: 'work', color: 'text-amber-600', bg: 'bg-amber-50' },
-      { label: 'Avg Match Score', value: '84%', icon: 'analytics', color: 'text-indigo-600', bg: 'bg-indigo-50' },
-    ]
   });
 
-  const handleChange = (e) => {
+  // Preferences State
+  const [preferences, setPreferences] = useState({
+    defaultDuration: '45 mins',
+    defaultDifficulty: 'Medium',
+    emailNotifications: true,
+    interviewReminders: true,
+    candidateAlerts: false,
+  });
+
+  // Security State
+  const [twoFactor, setTwoFactor] = useState(false);
+
+  const handleProfileChange = (e) => {
     const { name, value } = e.target;
     setProfile(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handlePrefChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setPreferences(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
   };
 
   const handleSave = () => {
@@ -37,317 +45,306 @@ export default function Profile() {
       setIsEditing(false);
       setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 3000);
-    }, 1500);
+    }, 1000);
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-12 relative">
+    <div className="max-w-5xl mx-auto space-y-8 pb-12 relative animate-in fade-in duration-300">
       {/* Success Notification */}
       {showSuccess && (
-        <div className="fixed top-20 right-6 z-50 animate-in fade-in slide-in-from-top-4 duration-300">
-          <div className="bg-emerald-500 text-white px-6 py-3 rounded-2xl shadow-lg flex items-center gap-3">
-            <span className="material-symbols-outlined">check_circle</span>
-            <span className="font-bold text-sm">Profile updated successfully!</span>
+        <div className="fixed top-20 right-6 z-50 animate-in slide-in-from-top-4 duration-300">
+          <div className="bg-gray-900 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3">
+            <span className="material-symbols-outlined text-emerald-400">check_circle</span>
+            <span className="font-semibold text-sm">Settings saved successfully</span>
           </div>
         </div>
       )}
 
-      {/* Page Title & Completion Indicator */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Recruiter Profile</h1>
-          <p className="text-sm text-gray-500 mt-1">View and manage your professional recruiter identity.</p>
-        </div>
-
+      {/* Page Title */}
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Account Settings</h1>
+        <p className="text-sm text-gray-500 mt-1">Manage your professional recruiter identity and preferences.</p>
       </div>
 
       {/* 1. TOP PROFILE SUMMARY CARD */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
-        <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-8 text-center md:text-left">
-          {/* Large Avatar */}
-          <div className="relative group">
-            <div className="h-32 w-32 rounded-3xl border-4 border-white overflow-hidden shadow-md group-hover:shadow-lg transition-all duration-300">
-              <img 
-                alt="Profile avatar" 
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmvBX-647LA6O6SIxndP35O-gyyWWjhbQDE5zZU-AprQZijFLPhOU7d6TNzZLX7MA5S1pXbrPZNawPbMdwUMhudKoaKDHiR-liCZ9yCDmQw6JNMy6Qqw8152Ym-mQ6VOnCKm3EUgkExjSXurU23AFGCfDgynLfxUYMKyNWlYWS-EfTjZjYEzKNNiiX8OpSW4oIfQ3okofRLPTOHLrbRrQQIHivtX0-8vbQIaKshHJDeKENclpRaQafLg5vnppQpf9cuifRg_PaqxE" 
-              />
-              {/* Status Indicator */}
-              <div className="absolute bottom-1 right-1 w-6 h-6 bg-emerald-500 border-4 border-white rounded-full"></div>
-            </div>
-            {/* Upload/Change Avatar Button */}
-            <button className="absolute -bottom-2 -right-2 bg-white p-2 rounded-xl border border-gray-100 shadow-sm text-gray-600 hover:text-blue-600 hover:shadow-md transition-all cursor-pointer">
-              <span className="material-symbols-outlined text-sm">photo_camera</span>
-            </button>
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 md:p-6 flex flex-col md:flex-row items-center md:items-start gap-6">
+        <div className="relative group shrink-0">
+          <div className="h-24 w-24 rounded-2xl overflow-hidden border border-gray-100 shadow-sm bg-gray-50">
+            <img 
+              alt="Profile avatar" 
+              className="w-full h-full object-cover" 
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmvBX-647LA6O6SIxndP35O-gyyWWjhbQDE5zZU-AprQZijFLPhOU7d6TNzZLX7MA5S1pXbrPZNawPbMdwUMhudKoaKDHiR-liCZ9yCDmQw6JNMy6Qqw8152Ym-mQ6VOnCKm3EUgkExjSXurU23AFGCfDgynLfxUYMKyNWlYWS-EfTjZjYEzKNNiiX8OpSW4oIfQ3okofRLPTOHLrbRrQQIHivtX0-8vbQIaKshHJDeKENclpRaQafLg5vnppQpf9cuifRg_PaqxE" 
+            />
           </div>
+          {/* Change Avatar Button */}
+          <button className="absolute -bottom-2 -right-2 bg-white p-1.5 rounded-lg border border-gray-200 shadow-sm text-gray-500 hover:text-gray-900 transition-colors">
+            <span className="material-symbols-outlined text-[16px]">photo_camera</span>
+          </button>
+        </div>
 
-          <div className="flex-1 space-y-3">
-            <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
-              <h2 className="text-3xl font-bold text-gray-900 leading-tight">{profile.fullName}</h2>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-                Senior Recruiter
-              </span>
+        <div className="flex-1 text-center md:text-left space-y-1.5">
+          <h2 className="text-xl font-bold text-gray-900 leading-tight">{profile.fullName}</h2>
+          <p className="text-sm font-medium text-gray-600">{profile.role} at {profile.company}</p>
+          <div className="flex flex-wrap justify-center md:justify-start items-center gap-x-4 gap-y-2 pt-2 text-xs text-gray-500">
+            <div className="flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-gray-400">mail</span>
+              {profile.email}
             </div>
-            
-            <div className="flex flex-wrap justify-center md:justify-start items-center gap-x-6 gap-y-2 text-gray-600">
-              <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-lg text-gray-400">business</span>
-                <span className="text-sm font-medium">{profile.company}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-lg text-gray-400">location_on</span>
-                <span className="text-sm">{profile.location}</span>
-              </div>
-            </div>
-
-            <div className="pt-2 flex flex-wrap justify-center md:justify-start gap-2">
-              <div className="bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100 text-[13px] font-medium text-gray-700 flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-xs text-blue-500">verified</span>
-                Hiring Team Lead
-              </div>
-              <div className="bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100 text-[13px] font-medium text-gray-700">
-                8+ years exp.
-              </div>
+            <div className="flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-gray-400">location_on</span>
+              {profile.location}
             </div>
           </div>
+        </div>
 
-          <div className="w-full md:w-auto">
-            <button 
-              onClick={() => {
-                console.log('Toggle Editing:', !isEditing);
-                setIsEditing(!isEditing);
-              }}
-              className={`w-full md:w-auto flex items-center justify-center gap-2 px-6 py-2.5 text-white font-semibold rounded-xl shadow-sm hover:shadow transition-all group ${isEditing ? 'bg-gray-600 hover:bg-gray-700' : 'bg-blue-600 hover:bg-blue-700'}`}
-            >
-              <span className="material-symbols-outlined text-[20px] group-hover:rotate-12 transition-transform">
-                {isEditing ? 'close' : 'edit'}
-              </span>
-              {isEditing ? 'Cancel Editing' : 'Edit Profile'}
-            </button>
-          </div>
+        <div className="w-full md:w-auto shrink-0 mt-4 md:mt-0">
+          <button 
+            onClick={() => setIsEditing(!isEditing)}
+            className="w-full md:w-auto flex items-center justify-center gap-2 px-5 py-2 bg-white border border-gray-200 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 transition-colors shadow-sm"
+          >
+            <span className="material-symbols-outlined text-[18px]">
+              {isEditing ? 'close' : 'edit'}
+            </span>
+            {isEditing ? 'Cancel Edit' : 'Edit Profile'}
+          </button>
         </div>
       </div>
 
-      {/* 2. RECRUITER STATISTICS SECTION */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {profile.stats.map((stat, i) => (
-          <div key={i} className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 hover:border-blue-200 transition-colors group">
-            <div className="flex items-center justify-between mb-3">
-              <div className={`${stat.bg} ${stat.color} p-2 rounded-xl`}>
-                <span className="material-symbols-outlined text-[22px]">{stat.icon}</span>
-              </div>
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Global</span>
+      {/* MAIN GRID LAYOUT */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        {/* LEFT COLUMN: Personal Info & Preferences */}
+        <div className="lg:col-span-2 space-y-8">
+          
+          {/* 2. PERSONAL INFORMATION */}
+          <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="px-4 md:px-6 py-4 border-b border-gray-100 flex items-center gap-2">
+              <span className="material-symbols-outlined text-gray-400">person</span>
+              <h3 className="text-sm font-bold text-gray-900">Personal Information</h3>
             </div>
-            <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
-            <div className="text-xs font-semibold text-gray-500 mt-0.5">{stat.label}</div>
-            <div className="mt-3 w-full h-1 bg-gray-50 rounded-full overflow-hidden">
-              <div className={`h-full ${stat.color.replace('text', 'bg')} opacity-40 w-2/3`}></div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Info Sections */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* 3. PERSONAL INFORMATION SECTION */}
-          <section className={`bg-white rounded-2xl shadow-sm border overflow-hidden transition-all duration-300 ${isEditing ? 'border-blue-300 ring-4 ring-blue-50/50' : 'border-gray-100'}`}>
-            <div className="px-6 py-4 border-b border-gray-50 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                <span className="material-symbols-outlined text-blue-600">person</span>
-                Personal Information
-              </h3>
-            </div>
-            <div className="p-6">
+            <div className="p-4 md:p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1">Full Name</label>
+                  <label className="text-xs font-semibold text-gray-500">Full Name</label>
                   <input 
                     type="text" 
                     name="fullName"
                     value={profile.fullName}
-                    onChange={handleChange}
+                    onChange={handleProfileChange}
                     disabled={!isEditing}
-                    className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm font-medium ${isEditing ? 'bg-white border-blue-200 shadow-sm' : 'bg-gray-50/50 border-gray-200 text-gray-600 cursor-not-allowed'}`}
+                    className={`w-full px-3 py-2 border rounded-lg text-sm transition-all focus:outline-none ${isEditing ? 'bg-white border-gray-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500' : 'bg-gray-50 text-gray-600 border-gray-200'}`}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1">Email Address</label>
+                  <label className="text-xs font-semibold text-gray-500">Email Address</label>
                   <input 
                     type="email" 
                     name="email"
                     value={profile.email}
-                    onChange={handleChange}
+                    onChange={handleProfileChange}
                     disabled={!isEditing}
-                    className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm font-medium ${isEditing ? 'bg-white border-blue-200 shadow-sm' : 'bg-gray-50/50 border-gray-200 text-gray-600 cursor-not-allowed'}`}
+                    className={`w-full px-3 py-2 border rounded-lg text-sm transition-all focus:outline-none ${isEditing ? 'bg-white border-gray-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500' : 'bg-gray-50 text-gray-600 border-gray-200'}`}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1">Phone Number</label>
+                  <label className="text-xs font-semibold text-gray-500">Phone Number</label>
                   <input 
                     type="text" 
                     name="phone"
                     value={profile.phone}
-                    onChange={handleChange}
+                    onChange={handleProfileChange}
                     disabled={!isEditing}
-                    className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm font-medium ${isEditing ? 'bg-white border-blue-200 shadow-sm' : 'bg-gray-50/50 border-gray-200 text-gray-600 cursor-not-allowed'}`}
+                    className={`w-full px-3 py-2 border rounded-lg text-sm transition-all focus:outline-none ${isEditing ? 'bg-white border-gray-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500' : 'bg-gray-50 text-gray-600 border-gray-200'}`}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1">Primary Location</label>
+                  <label className="text-xs font-semibold text-gray-500">Location</label>
                   <input 
                     type="text" 
                     name="location"
                     value={profile.location}
-                    onChange={handleChange}
+                    onChange={handleProfileChange}
                     disabled={!isEditing}
-                    className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm font-medium ${isEditing ? 'bg-white border-blue-200 shadow-sm' : 'bg-gray-50/50 border-gray-200 text-gray-600 cursor-not-allowed'}`}
-                  />
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 4. PROFESSIONAL INFORMATION SECTION */}
-          <section className={`bg-white rounded-2xl shadow-sm border overflow-hidden transition-all duration-300 ${isEditing ? 'border-blue-300 ring-4 ring-blue-50/50' : 'border-gray-100'}`}>
-            <div className="px-6 py-4 border-b border-gray-50 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                <span className="material-symbols-outlined text-blue-600">badge</span>
-                Professional Information
-              </h3>
-            </div>
-            <div className="p-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1">Current Role</label>
-                  <input 
-                    type="text" 
-                    name="role"
-                    value={profile.role}
-                    onChange={handleChange}
-                    disabled={!isEditing}
-                    className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm font-medium ${isEditing ? 'bg-white border-blue-200 shadow-sm' : 'bg-gray-50/50 border-gray-200 text-gray-600 cursor-not-allowed'}`}
+                    className={`w-full px-3 py-2 border rounded-lg text-sm transition-all focus:outline-none ${isEditing ? 'bg-white border-gray-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500' : 'bg-gray-50 text-gray-600 border-gray-200'}`}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1">Organization</label>
+                  <label className="text-xs font-semibold text-gray-500">Company Name</label>
                   <input 
                     type="text" 
                     name="company"
                     value={profile.company}
-                    onChange={handleChange}
+                    onChange={handleProfileChange}
                     disabled={!isEditing}
-                    className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm font-medium ${isEditing ? 'bg-white border-blue-200 shadow-sm' : 'bg-gray-50/50 border-gray-200 text-gray-600 cursor-not-allowed'}`}
+                    className={`w-full px-3 py-2 border rounded-lg text-sm transition-all focus:outline-none ${isEditing ? 'bg-white border-gray-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500' : 'bg-gray-50 text-gray-600 border-gray-200'}`}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1">Hiring Domain</label>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {profile.hiringDomain.split(', ').map((tag, i) => (
-                      <span key={i} className="px-3 py-1 bg-gray-50 text-gray-600 text-[12px] font-bold rounded-lg border border-gray-100 uppercase tracking-tighter">
-                        {tag}
-                      </span>
-                    ))}
-                    {isEditing && (
-                      <button className="px-3 py-1 border border-dashed border-blue-300 text-blue-600 text-[12px] font-bold rounded-lg hover:bg-blue-50 transition-colors">
-                        + ADD
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1">Team Size</label>
+                  <label className="text-xs font-semibold text-gray-500">Job Title</label>
                   <input 
                     type="text" 
-                    name="teamSize"
-                    value={profile.teamSize}
-                    onChange={handleChange}
+                    name="role"
+                    value={profile.role}
+                    onChange={handleProfileChange}
                     disabled={!isEditing}
-                    className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm font-medium ${isEditing ? 'bg-white border-blue-200 shadow-sm' : 'bg-gray-50/50 border-gray-200 text-gray-600 cursor-not-allowed'}`}
+                    className={`w-full px-3 py-2 border rounded-lg text-sm transition-all focus:outline-none ${isEditing ? 'bg-white border-gray-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500' : 'bg-gray-50 text-gray-600 border-gray-200'}`}
                   />
                 </div>
               </div>
-              
+
               {isEditing && (
-                <div className="mt-8 flex justify-end gap-3">
-                  <button 
-                    onClick={() => setIsEditing(false)}
-                    className="px-6 py-2 text-sm font-bold text-gray-500 hover:text-gray-700 transition-colors uppercase tracking-wider"
-                  >
-                    Cancel
-                  </button>
+                <div className="mt-8 flex justify-end">
                   <button 
                     onClick={handleSave}
                     disabled={isSaving}
-                    className="px-8 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md transition-all uppercase tracking-wider flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors flex items-center gap-2 disabled:opacity-70"
                   >
                     {isSaving ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                        Saving...
-                      </>
-                    ) : 'Save Changes'}
+                      <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                    ) : 'Save Profile'}
                   </button>
                 </div>
               )}
             </div>
           </section>
-        </div>
 
-        {/* Right Column: Settings Section */}
-        <div className="space-y-6">
-          {/* 5. ACCOUNT & SECURITY SECTION */}
-          <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-50">
-              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                <span className="material-symbols-outlined text-blue-600">security</span>
-                Security
-              </h3>
+          {/* 3. RECRUITER PREFERENCES */}
+          <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="px-4 md:px-6 py-4 border-b border-gray-100 flex items-center gap-2">
+              <span className="material-symbols-outlined text-gray-400">tune</span>
+              <h3 className="text-sm font-bold text-gray-900">Recruiter Preferences</h3>
             </div>
-            <div className="p-2">
-              <button className="w-full flex items-center justify-between p-4 hover:bg-gray-50 rounded-xl transition-colors group">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[20px]">lock</span>
-                  </div>
-                  <div className="text-left">
-                    <p className="text-sm font-bold text-gray-900">Change Password</p>
-                    <p className="text-[11px] text-gray-500 font-medium">Update your security credentials</p>
-                  </div>
-                </div>
-                <span className="material-symbols-outlined text-gray-300 group-hover:text-blue-500 transition-colors">chevron_right</span>
-              </button>
+            <div className="p-4 md:p-6 space-y-6">
               
-              <button className="w-full flex items-center justify-between p-4 hover:bg-gray-50 rounded-xl transition-colors group">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[20px]">notifications</span>
-                  </div>
-                  <div className="text-left">
-                    <p className="text-sm font-bold text-gray-900">Notifications</p>
-                    <p className="text-[11px] text-gray-500 font-medium">Manage alert preferences</p>
-                  </div>
+              {/* Dropdowns */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-gray-500">Default Interview Duration</label>
+                  <select 
+                    name="defaultDuration"
+                    value={preferences.defaultDuration}
+                    onChange={handlePrefChange}
+                    className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                  >
+                    <option>15 mins</option>
+                    <option>30 mins</option>
+                    <option>45 mins</option>
+                    <option>60 mins</option>
+                  </select>
                 </div>
-                <span className="material-symbols-outlined text-gray-300 group-hover:text-blue-500 transition-colors">chevron_right</span>
-              </button>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-gray-500">Default Difficulty</label>
+                  <select 
+                    name="defaultDifficulty"
+                    value={preferences.defaultDifficulty}
+                    onChange={handlePrefChange}
+                    className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                  >
+                    <option>Entry Level</option>
+                    <option>Medium</option>
+                    <option>Senior/Expert</option>
+                  </select>
+                </div>
+              </div>
 
+              <hr className="border-gray-100" />
+
+              {/* Toggles */}
+              <div className="space-y-4">
+                {/* Email Notifications */}
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="text-sm font-semibold text-gray-900">Email Notifications</h4>
+                    <p className="text-xs text-gray-500">Receive daily summaries of candidate activities.</p>
+                  </div>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" name="emailNotifications" checked={preferences.emailNotifications} onChange={handlePrefChange} className="sr-only peer" />
+                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                  </label>
+                </div>
+                
+                {/* Interview Reminders */}
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="text-sm font-semibold text-gray-900">Interview Reminders</h4>
+                    <p className="text-xs text-gray-500">Get notified 15 minutes before an interview starts.</p>
+                  </div>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" name="interviewReminders" checked={preferences.interviewReminders} onChange={handlePrefChange} className="sr-only peer" />
+                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                  </label>
+                </div>
+
+                {/* Candidate Alerts */}
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="text-sm font-semibold text-gray-900">Candidate Status Alerts</h4>
+                    <p className="text-xs text-gray-500">Instant alerts when a candidate completes an interview.</p>
+                  </div>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" name="candidateAlerts" checked={preferences.candidateAlerts} onChange={handlePrefChange} className="sr-only peer" />
+                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                  </label>
+                </div>
+              </div>
 
             </div>
           </section>
+        </div>
 
-          {/* Quick Support Card */}
-          <div className="bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group">
-            <div className="relative z-10">
-              <h4 className="text-lg font-bold mb-1">Need help?</h4>
-              <p className="text-blue-100 text-xs mb-4 leading-relaxed">Our support team is available 24/7 for technical assistance.</p>
-              <button className="w-full py-2 bg-white text-blue-600 text-xs font-bold rounded-lg hover:bg-blue-50 transition-colors uppercase tracking-wider">
-                Contact Support
+        {/* RIGHT COLUMN: Security & Activity */}
+        <div className="space-y-8">
+          
+          {/* 4. SECURITY */}
+          <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="px-4 md:px-6 py-4 border-b border-gray-100 flex items-center gap-2">
+              <span className="material-symbols-outlined text-gray-400">lock</span>
+              <h3 className="text-sm font-bold text-gray-900">Security</h3>
+            </div>
+            <div className="p-4 md:p-6 space-y-5">
+              
+              <button className="w-full flex items-center justify-between py-2 group">
+                <div className="text-left">
+                  <p className="text-sm font-semibold text-gray-900">Change Password</p>
+                  <p className="text-xs text-gray-500 mt-0.5">Last changed 3 months ago</p>
+                </div>
+                <span className="material-symbols-outlined text-gray-400 group-hover:text-indigo-600 transition-colors">chevron_right</span>
+              </button>
+
+              <div className="h-px bg-gray-100"></div>
+
+              <div className="flex items-center justify-between py-2">
+                <div>
+                  <p className="text-sm font-semibold text-gray-900">Two-Factor Auth</p>
+                  <p className="text-xs text-gray-500 mt-0.5">Adds an extra layer of security</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" checked={twoFactor} onChange={(e) => setTwoFactor(e.target.checked)} className="sr-only peer" />
+                  <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                </label>
+              </div>
+
+              <div className="h-px bg-gray-100"></div>
+
+              <div className="py-2">
+                <p className="text-sm font-semibold text-gray-900">Active Sessions</p>
+                <div className="mt-3 flex items-start gap-3">
+                  <span className="material-symbols-outlined text-gray-400 mt-0.5">computer</span>
+                  <div>
+                    <p className="text-xs font-semibold text-gray-900">Windows 11 • Chrome</p>
+                    <p className="text-xs text-gray-500">San Francisco, CA • Active now</p>
+                  </div>
+                </div>
+              </div>
+
+              <button className="w-full py-2.5 mt-2 bg-red-50 text-red-600 hover:bg-red-100 text-sm font-semibold rounded-xl transition-colors border border-red-100">
+                Log out of all devices
               </button>
             </div>
-            <span className="material-symbols-outlined absolute -bottom-6 -right-6 text-[120px] text-white/10 rotate-12 group-hover:rotate-0 transition-transform duration-700">
-              support_agent
-            </span>
-          </div>
+          </section>
+
+
+
         </div>
       </div>
     </div>

@@ -23,6 +23,13 @@ class Interview(models.Model):
     link1_expiry = models.DateTimeField(null=True, blank=True)
     
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    
+    # Configuration Fields
+    interview_type = models.CharField(max_length=50, default='Technical Interview')
+    difficulty = models.CharField(max_length=20, default='Medium')
+    duration = models.IntegerField(default=30) # in minutes
+    config = models.JSONField(default=dict, blank=True)
+    
     candidate_name = models.CharField(max_length=255, blank=True)
     resume_text = models.TextField(blank=True, null=True)
     ats_score = models.FloatField(null=True, blank=True)

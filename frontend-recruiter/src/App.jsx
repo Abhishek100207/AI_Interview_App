@@ -9,6 +9,8 @@ import ReportDetail from './pages/ReportDetail';
 import Profile from './pages/Profile';
 import CandidateInterview from './pages/CandidateInterview';
 
+import LiveMonitoring from './pages/LiveMonitoring';
+
 function App() {
   return (
     <Router>
@@ -18,6 +20,10 @@ function App() {
         <Route path="/" element={<Login />} />
         
         <Route element={<ProtectedRoute />}>
+          {/* Full-screen protected routes */}
+          <Route path="/live-monitoring/:sessionId" element={<LiveMonitoring />} />
+          
+          {/* Main dashboard layout routes */}
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/jobs" element={<Jobs />} />

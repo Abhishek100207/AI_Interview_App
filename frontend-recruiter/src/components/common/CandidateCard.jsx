@@ -1,10 +1,15 @@
 import { useState } from 'react';
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
-export default function CandidateCard({ candidate, jobTitle }) {
-  const [scheduling, setScheduling] = useState(false);
-  const [scheduled, setScheduled] = useState(false);
-  const [error, setError] = useState(null);
+export default function CandidateCard({ candidate, onViewFullReport, onUpdateCandidate, onSchedule }) {
+  const [scheduled] = useState(false);
+  
+  // Email Editing State
+  const [isEditingEmail, setIsEditingEmail] = useState(false);
+  const [editedEmail, setEditedEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [isSavingEmail, setIsSavingEmail] = useState(false);
 
   if (!candidate) return null;
 
@@ -16,39 +21,47 @@ export default function CandidateCard({ candidate, jobTitle }) {
     filename = "resume.pdf"
   } = candidate;
 
-  const handleSchedule = async () => {
-    setScheduling(true);
-    setError(null);
-    const token = localStorage.getItem('access');
+  const validateEmail = (email) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
+  const handleStartEdit = () => {
+    setEditedEmail(email);
+    setIsEditingEmail(true);
+    setEmailError("");
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditingEmail(false);
+    setEmailError("");
+  };
+
+  const handleSaveEmail = async () => {
+    if (!validateEmail(editedEmail)) {
+      setEmailError("Please enter a valid email address");
+      return;
+    }
+
+    setIsSavingEmail(true);
     try {
-      const res = await fetch(`${API_BASE}/interviews/invite/`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          email: email,
-          job_title: jobTitle,
-          name: name
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setScheduled(true);
-      } else {
-        setError(data.error || 'Failed to schedule');
+      // Simulate API call for now since we don't have a direct update endpoint
+      await new Promise(resolve => setTimeout(resolve, 600));
+      
+      if (onUpdateCandidate) {
+        onUpdateCandidate({ email: editedEmail });
       }
+      setIsEditingEmail(false);
     } catch {
-      setError('Connection failed');
+      setEmailError("Failed to save. Try again.");
     } finally {
-      setScheduling(false);
+      setIsSavingEmail(false);
     }
   };
 
+
   return (
     <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="p-6">
+      <div className="p-4 md:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
             <div className="relative">
@@ -59,12 +72,53 @@ export default function CandidateCard({ candidate, jobTitle }) {
                 <span className="material-symbols-outlined text-[14px]">check</span>
               </div>
             </div>
-            <div>
+            <div className="flex-1 min-w-0">
               <h4 className="text-xl font-bold text-gray-900 leading-tight">{name}</h4>
-              <p className="text-sm text-gray-500 mt-1 flex items-center gap-1">
-                <span className="material-symbols-outlined text-[16px]">mail</span>
-                {email}
-              </p>
+              
+              {isEditingEmail ? (
+                <div className="mt-2 space-y-2 max-w-sm">
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <Input 
+                      value={editedEmail}
+                      onChange={(e) => setEditedEmail(e.target.value)}
+                      placeholder="Candidate Email"
+                      className={`h-9 text-sm px-3 py-2 rounded-lg border-gray-200 focus:ring-blue-500 ${emailError ? 'border-red-500' : ''}`}
+                      autoFocus
+                    />
+                    <div className="flex gap-2 shrink-0">
+                      <Button 
+                        size="sm" 
+                        onClick={handleSaveEmail}
+                        disabled={isSavingEmail}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 h-9 font-bold"
+                      >
+                        {isSavingEmail ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span> : 'Save'}
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={handleCancelEdit}
+                        className="border-gray-200 text-gray-600 h-9 px-4 font-bold"
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                  {emailError && <p className="text-[11px] text-red-500 font-bold">{emailError}</p>}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500 mt-1 flex items-center gap-1 group">
+                  <span className="material-symbols-outlined text-[16px]">mail</span>
+                  <span className="truncate max-w-[200px] sm:max-w-none">{email}</span>
+                  <button 
+                    onClick={handleStartEdit}
+                    className="ml-1 p-1 rounded-md opacity-0 group-hover:opacity-100 hover:bg-gray-100 transition-all text-gray-400 hover:text-blue-500"
+                    title="Edit Email"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">edit</span>
+                  </button>
+                </p>
+              )}
             </div>
           </div>
 
@@ -114,27 +168,24 @@ export default function CandidateCard({ candidate, jobTitle }) {
                 : "Review the full report and schedule a technical screening interview."
               }
             </p>
-            {error && <p className="text-[10px] text-red-500 mt-2 font-bold uppercase">{error}</p>}
           </div>
           <div className="flex flex-col justify-center gap-3">
-            <button className="w-full py-3 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50">
+            <button 
+              onClick={onViewFullReport}
+              className="w-full py-3 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50"
+            >
               View Full AI Report
             </button>
             <button 
-              onClick={handleSchedule}
-              disabled={scheduling || scheduled}
+              onClick={onSchedule}
+              disabled={scheduled}
               className={`w-full py-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${
                 scheduled 
                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
                   : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
               }`}
             >
-              {scheduling ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></span>
-                  Scheduling...
-                </>
-              ) : scheduled ? (
+              {scheduled ? (
                 <>
                   <span className="material-symbols-outlined text-sm">check_circle</span>
                   Invite Sent
