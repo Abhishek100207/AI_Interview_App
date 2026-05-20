@@ -33,7 +33,7 @@ export default function InterviewConfigModal({ isOpen, onClose, onConfirm, candi
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-0 md:p-4 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-300">
       <div className="bg-white md:rounded-2xl shadow-2xl w-full h-full md:h-auto max-w-2xl overflow-hidden flex flex-col animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
         {/* Header */}
-        <div className="px-4 md:px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+        <div className="px-4 md:px-6 py-4 pt-[calc(1rem+env(safe-area-inset-top))] md:pt-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
           <div>
             <h2 className="text-xl font-bold text-gray-900">Configure Interview</h2>
             <p className="text-xs text-gray-500 font-medium uppercase tracking-wider mt-0.5">Setting up AI session for <span className="text-blue-600">{candidateName}</span></p>
@@ -148,7 +148,7 @@ export default function InterviewConfigModal({ isOpen, onClose, onConfirm, candi
         </div>
 
         {/* Footer */}
-        <div className="px-4 md:px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="px-4 md:px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:pb-4 border-t border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row items-center justify-between gap-4">
            <Button 
             variant="ghost" 
             onClick={onClose}

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 export default function Header() {
   return (
-    <header className="h-14 flex items-center justify-between lg:justify-end gap-3 px-4 md:px-6 bg-white border-b border-gray-200 w-full flex-shrink-0 z-40">
+    <header className="h-[calc(3.5rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] lg:h-14 lg:pt-0 flex items-center justify-between lg:justify-end gap-3 px-4 md:px-6 bg-white border-b border-gray-200 w-full flex-shrink-0 z-40 transition-all">
       {/* Mobile Logo */}
       <div className="flex lg:hidden items-center gap-2">
         <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center">
@@ -14,16 +14,16 @@ export default function Header() {
       <div className="flex items-center gap-3">
         <Link 
           to="/notifications" 
-          className="relative cursor-pointer p-1 text-gray-600 hover:text-gray-900 transition-colors"
+          className="relative cursor-pointer p-2 -m-1 text-gray-600 hover:text-gray-900 transition-all hover:bg-gray-50 rounded-full active:scale-95 flex items-center justify-center"
         >
-          <span className="material-symbols-outlined text-[20px]">notifications</span>
-          <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+          <span className="material-symbols-outlined text-[22px] lg:text-[20px]">notifications</span>
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
         </Link>
 
         {/* Profile / Avatar */}
         <Link 
           to="/profile"
-          className="h-8 w-8 rounded-full border border-gray-200 cursor-pointer overflow-hidden transition-all hover:ring-2 hover:ring-blue-100 hover:border-blue-300"
+          className="h-8 w-8 lg:h-9 lg:w-9 rounded-full border border-gray-200 cursor-pointer overflow-hidden transition-all hover:ring-2 hover:ring-blue-100 hover:border-blue-300 active:scale-95 shrink-0"
         >
           <img 
             alt="User avatar" 

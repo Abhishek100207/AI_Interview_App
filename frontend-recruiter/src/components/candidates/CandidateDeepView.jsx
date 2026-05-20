@@ -134,7 +134,7 @@ export default function CandidateDeepView({
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-0 md:p-6 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-300">
       <div className="bg-gray-50 w-full h-full md:h-[95vh] max-w-7xl md:rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
         {/* Modal Header */}
-        <div className="bg-white border-b border-gray-100 px-4 sm:px-6 py-4 flex items-center justify-between shrink-0">
+        <div className="bg-white border-b border-gray-100 px-4 sm:px-6 py-4 pt-[calc(1rem+env(safe-area-inset-top))] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4">
             <div>
               <h2 className="text-lg font-bold text-gray-900">
@@ -153,19 +153,20 @@ export default function CandidateDeepView({
         </div>
 
         {/* Modal Body - Scrollable */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Column - Candidate Info & Resume Preview */}
             <div className="lg:col-span-8 space-y-6">
               {/* Candidate Summary Card */}
               <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6">
-                <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6 flex-1 min-w-0 w-full">
+                {/* Candidate Info (55% width) */}
+                <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6 w-full md:w-[55%] min-w-0">
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xl sm:text-2xl font-bold shadow-lg shadow-blue-100 border-4 border-white shrink-0">
                     {name ? name.split(" ").filter(Boolean).map((n) => n[0]).join("").toUpperCase() : "C"}
                   </div>
                   <div className="space-y-2 flex-1 min-w-0 w-full">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 leading-tight truncate flex-1 min-w-0">
+                      <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 leading-tight break-words flex-1 min-w-0">
                         {name}
                       </h1>
                       <div className="shrink-0">
@@ -227,7 +228,7 @@ export default function CandidateDeepView({
                             <span className="material-symbols-outlined text-gray-400 text-[18px] shrink-0">
                               mail
                             </span>
-                            <span className="truncate flex-1 min-w-0">{email}</span>
+                            <span className="break-all flex-1 min-w-0">{email}</span>
                             <span className="material-symbols-outlined text-[16px] opacity-0 group-hover:opacity-100 text-gray-400 hover:text-blue-500 transition-all shrink-0">
                               edit
                             </span>
@@ -241,13 +242,13 @@ export default function CandidateDeepView({
                             <span className="material-symbols-outlined text-gray-400 text-[18px] shrink-0">
                               call
                             </span>
-                            <span className="truncate flex-1 min-w-0">{phone}</span>
+                            <span className="break-words flex-1 min-w-0">{phone}</span>
                           </div>
                           <div className="flex items-center gap-2 min-w-0">
                             <span className="material-symbols-outlined text-gray-400 text-[18px] shrink-0">
                               work
                             </span>
-                            <span className="truncate flex-1 min-w-0">{jobConfig?.title || "Applied Role"}</span>
+                            <span className="break-words flex-1 min-w-0">{jobConfig?.title || "Applied Role"}</span>
                           </div>
                         </div>
                       )}
@@ -255,11 +256,12 @@ export default function CandidateDeepView({
                   </div>
                 </div>
 
-                <div className="flex flex-col items-center justify-center gap-2 self-center md:self-auto">
-                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                {/* Match Score (15% width) */}
+                <div className="flex flex-col items-center justify-center gap-2 self-center md:self-auto w-full md:w-[15%] shrink-0">
+                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">
                     JD Match Score
                   </span>
-                  <div className="relative w-24 h-24 flex items-center justify-center">
+                  <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
                     <svg className="w-full h-full transform -rotate-90">
                       <circle
                         cx="48"
@@ -293,13 +295,14 @@ export default function CandidateDeepView({
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-3 w-full md:w-auto md:min-w-[200px]">
+                {/* Actions (30% width) */}
+                <div className="flex flex-col gap-2.5 w-full md:w-[30%] shrink-0">
                   {/* New Monitor Live Session Button */}
                   <Button
                     onClick={() => navigate(`/live-monitoring/mock-session-${candidate.id || 123}`)}
-                    className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-11 rounded-xl shadow-lg shadow-indigo-100 flex items-center justify-center gap-2"
+                    className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-10 rounded-xl shadow-lg shadow-indigo-100 flex items-center justify-center gap-2 px-3 text-xs sm:text-sm"
                   >
-                    <span className="material-symbols-outlined text-[20px]">
+                    <span className="material-symbols-outlined text-[18px]">
                       visibility
                     </span>
                     Monitor Live Session
@@ -307,7 +310,7 @@ export default function CandidateDeepView({
                    <Button
                     onClick={onSchedule}
                     disabled={scheduled || isScheduling}
-                    className={`w-full font-bold h-11 rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all ${
+                    className={`w-full font-bold h-10 rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all px-3 text-xs sm:text-sm ${
                       scheduled 
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-50 shadow-none' 
                         : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-100'
@@ -320,12 +323,12 @@ export default function CandidateDeepView({
                       </>
                     ) : scheduled ? (
                       <>
-                        <span className="material-symbols-outlined text-[20px]">check_circle</span>
+                        <span className="material-symbols-outlined text-[18px]">check_circle</span>
                         Invite Sent
                       </>
                     ) : (
                       <>
-                        <span className="material-symbols-outlined text-[20px]">calendar_today</span>
+                        <span className="material-symbols-outlined text-[18px]">calendar_today</span>
                         Schedule Interview
                       </>
                     )}
@@ -333,9 +336,9 @@ export default function CandidateDeepView({
                   <Button
                     variant="outline"
                     onClick={() => window.open(resume_url, "_blank")}
-                    className="w-full border-gray-200 text-gray-700 font-bold h-11 rounded-xl hover:bg-gray-50 flex items-center justify-center gap-2"
+                    className="w-full border-gray-200 text-gray-700 font-bold h-10 rounded-xl hover:bg-gray-50 flex items-center justify-center gap-2 px-3 text-xs sm:text-sm"
                   >
-                    <span className="material-symbols-outlined text-[20px]">
+                    <span className="material-symbols-outlined text-[18px]">
                       download
                     </span>
                     Download Resume
@@ -343,9 +346,9 @@ export default function CandidateDeepView({
                   <Button
                     variant="outline"
                     onClick={onReject}
-                    className="w-full border-red-100 text-red-600 font-bold h-11 rounded-xl hover:bg-red-50 flex items-center justify-center gap-2"
+                    className="w-full border-red-100 text-red-600 font-bold h-10 rounded-xl hover:bg-red-50 flex items-center justify-center gap-2 px-3 text-xs sm:text-sm"
                   >
-                    <span className="material-symbols-outlined text-[20px]">
+                    <span className="material-symbols-outlined text-[18px]">
                       person_remove
                     </span>
                     Reject Candidate

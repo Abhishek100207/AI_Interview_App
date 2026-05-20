@@ -39,6 +39,21 @@
   .pt-safe {
     padding-top: env(safe-area-inset-top);
   }
+  .no-tap-highlight {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Custom interactive active states */
+@media (max-width: 1024px) {
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  /* Smooth inertia scrolling on iOS devices */
+  .overflow-y-auto {
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 @theme inline {

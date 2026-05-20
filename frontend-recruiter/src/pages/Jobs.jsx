@@ -28,6 +28,10 @@ export default function Jobs() {
   // Scheduling state for loading indicator
   const [schedulingCandidateId, setSchedulingCandidateId] = useState(null);
 
+  // Delete candidate states
+  const [candidateToDelete, setCandidateToDelete] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+
   // Screened list from LocalStorage or seed data
   const [screenedList, setScreenedList] = useState(() => {
     const saved = localStorage.getItem('screened_candidates');
@@ -132,7 +136,7 @@ export default function Jobs() {
       setScreenedList(updatedList);
       localStorage.setItem('screened_candidates', JSON.stringify(updatedList));
 
-      setMessage({ type: 'success', text: '✅ Analysis completed successfully!' });
+      setMessage(null);
 
     } catch (error) {
       setMessage({ type: 'error', text: error.message });
@@ -218,18 +222,34 @@ export default function Jobs() {
     }
   };
 
+  const handleConfirmDelete = (cand) => {
+    setCandidateToDelete(cand);
+  };
+
+  const handlePerformDelete = (id) => {
+    setCandidateToDelete(null);
+    setDeletingId(id);
+    
+    setTimeout(() => {
+      const updatedList = screenedList.filter(c => c.id !== id);
+      setScreenedList(updatedList);
+      localStorage.setItem('screened_candidates', JSON.stringify(updatedList));
+      setDeletingId(null);
+    }, 300);
+  };
+
   return (
     <div className="space-y-6">
       {/* Page Title & Tabs Navigation */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 pb-4">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold text-gray-900">Jobs & Candidates</h1>
-          <p className="text-xs md:text-sm text-gray-500 mt-1">Screen resumes and manage candidates in your pipeline</p>
+          <h1 className="text-lg sm:text-xl md:text-2xl font-extrabold text-gray-900 tracking-tight">Jobs & Candidates</h1>
+          <p className="text-xs md:text-sm text-gray-500 mt-0.5 sm:mt-1">Screen resumes and manage candidates in your pipeline</p>
         </div>
-        <div className="flex bg-gray-100 p-1 rounded-xl shrink-0 self-start md:self-auto">
+        <div className="flex bg-gray-100 p-1 rounded-xl shrink-0 w-full sm:w-auto">
           <button
             onClick={() => setActiveTab('screen')}
-            className={`px-4 py-2 text-xs md:text-sm font-bold rounded-lg cursor-pointer transition-all flex items-center gap-1.5 ${
+            className={`flex-1 sm:flex-none justify-center px-4 py-2 text-xs md:text-sm font-bold rounded-lg cursor-pointer transition-all flex items-center gap-1.5 ${
               activeTab === 'screen'
                 ? 'bg-white text-blue-600 shadow-sm'
                 : 'text-gray-500 hover:text-gray-900'
@@ -240,7 +260,7 @@ export default function Jobs() {
           </button>
           <button
             onClick={() => setActiveTab('pipeline')}
-            className={`px-4 py-2 text-xs md:text-sm font-bold rounded-lg cursor-pointer transition-all flex items-center gap-1.5 ${
+            className={`flex-1 sm:flex-none justify-center px-4 py-2 text-xs md:text-sm font-bold rounded-lg cursor-pointer transition-all flex items-center gap-1.5 ${
               activeTab === 'pipeline'
                 ? 'bg-white text-blue-600 shadow-sm'
                 : 'text-gray-500 hover:text-gray-900'
@@ -273,36 +293,18 @@ export default function Jobs() {
             {/* Job Description Card */}
             {loading ? (
               <LoadingCard type="jd" />
-            ) : analysisResult ? (
-              <JDSuccessCard
-                file={jdFile || { name: analysisResult.filename || "Job_Description.pdf" }}
-                skills={analysisResult.job_config?.skills || jobConfig?.skills || []}
-                onReplace={(file) => {
-                  setJdFile(file);
-                  setAnalysisResult(null);
-                }}
-                onRemove={() => {
-                  setJdFile(null);
-                  setAnalysisResult(null);
-                }}
-                onPreview={() => {
-                  if (jdFile) {
-                    setPreviewFile({
-                      name: jdFile.name,
-                      url: URL.createObjectURL(jdFile),
-                      type: 'jd'
-                    });
-                  } else {
-                    alert("Job description is displayed under the Active Job Configuration section below.");
-                  }
-                }}
-              />
             ) : jdFile ? (
               <SelectedCard
                 file={jdFile}
                 type="jd"
-                onRemove={() => setJdFile(null)}
-                onReplace={setJdFile}
+                onRemove={() => {
+                  setJdFile(null);
+                  setAnalysisResult(null);
+                }}
+                onReplace={(file) => {
+                  setJdFile(file);
+                  setAnalysisResult(null);
+                }}
                 disabled={loading}
               />
             ) : (
@@ -318,48 +320,18 @@ export default function Jobs() {
             {/* Candidate Resume Card */}
             {loading ? (
               <LoadingCard type="resume" />
-            ) : analysisResult ? (
-              <ResumeSuccessCard
-                file={resumeFile || { name: analysisResult.filename || "Resume.pdf" }}
-                candidateName={analysisResult.name}
-                email={analysisResult.email}
-                atsScore={analysisResult.ats_score}
-                onPreview={() => {
-                  if (resumeFile) {
-                    setPreviewFile({
-                      name: resumeFile.name,
-                      url: URL.createObjectURL(resumeFile),
-                      type: 'resume'
-                    });
-                  } else if (analysisResult.local_resume_url || analysisResult.resume_url) {
-                    setPreviewFile({
-                      name: analysisResult.filename || "Resume.pdf",
-                      url: analysisResult.local_resume_url || analysisResult.resume_url,
-                      type: 'resume'
-                    });
-                  } else {
-                    setSelectedCandidate(analysisResult);
-                    setShowDeepView(true);
-                  }
-                }}
-                onUpdateEmail={(newEmail) => {
-                  handleUpdateCandidate({ email: newEmail });
+            ) : resumeFile ? (
+              <SelectedCard
+                file={resumeFile}
+                type="resume"
+                onRemove={() => {
+                  setResumeFile(null);
+                  setAnalysisResult(null);
                 }}
                 onReplace={(file) => {
                   setResumeFile(file);
                   setAnalysisResult(null);
                 }}
-                onRemove={() => {
-                  setResumeFile(null);
-                  setAnalysisResult(null);
-                }}
-              />
-            ) : resumeFile ? (
-              <SelectedCard
-                file={resumeFile}
-                type="resume"
-                onRemove={() => setResumeFile(null)}
-                onReplace={setResumeFile}
                 disabled={loading}
               />
             ) : (
@@ -372,59 +344,6 @@ export default function Jobs() {
               />
             )}
           </div>
-
-          {/* AI EXTRACTION UX FEEDBACK BANNER */}
-          {analysisResult && (
-            <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-4 md:p-5 shadow-sm space-y-3 relative overflow-hidden group animate-in fade-in slide-in-from-top-2 duration-300">
-              <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                <span className="material-symbols-outlined text-7xl text-emerald-950 select-none">
-                  auto_awesome
-                </span>
-              </div>
-              
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white shrink-0">
-                  <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">
-                    AI successfully extracted candidate information
-                  </h4>
-                  <p className="text-[11px] text-slate-500">
-                    Candidate details and required skills have been successfully matched.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-emerald-100/50">
-                <div>
-                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-                    Extracted Email
-                  </span>
-                  <p className="text-xs font-semibold text-slate-800 mt-0.5 truncate">
-                    {analysisResult.email}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-                    Detected Skills
-                  </span>
-                  <p className="text-xs font-semibold text-slate-800 mt-0.5 truncate">
-                    {analysisResult.skills ? analysisResult.skills.join(", ") : "None"}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-                    ATS Match Score
-                  </span>
-                  <p className="text-xs font-bold text-emerald-600 mt-0.5 flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    {analysisResult.ats_score}% Match
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
 
           <div className="flex justify-end">
             <button 
@@ -518,55 +437,69 @@ export default function Jobs() {
         </div>
       ) : (
         /* Screened Candidates Pipeline List */
-        <section className="space-y-4 pt-2 animate-in fade-in duration-300">
+        <section className="space-y-3 sm:space-y-4 pt-1 sm:pt-2 animate-in fade-in duration-300">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Screened Candidates Pipeline</h3>
-            <p className="text-xs text-gray-500 mt-1">Candidates processed through AI resume screening and ATS scoring</p>
+            <h3 className="text-base sm:text-lg font-bold text-gray-900">Screened Candidates Pipeline</h3>
+            <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5 sm:mt-1">Candidates processed through AI resume screening and ATS scoring</p>
           </div>
 
           {screenedList.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6">
               {screenedList.map((cand) => (
                 <div 
                   key={cand.id} 
-                  className="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
+                  className={`bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group duration-300 ${
+                    deletingId === cand.id ? 'opacity-0 scale-95 -translate-y-4 pointer-events-none' : 'opacity-100 scale-100 translate-y-0'
+                  }`}
                   onClick={() => {
                     setSelectedCandidate(cand);
                     setShowDeepView(true);
                   }}
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center font-bold">
+                    <div className="flex items-start justify-between gap-3 sm:gap-4">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center font-black text-xs sm:text-sm shrink-0">
                            {cand.name ? cand.name.split(' ').map(n => n[0]).join('') : 'C'}
                         </div>
-                        <div>
-                          <h4 className="text-sm font-bold text-gray-950 group-hover:text-blue-600 transition-colors">
+                        <div className="min-w-0">
+                          <h4 className="text-sm font-extrabold text-gray-950 group-hover:text-blue-600 transition-colors leading-tight truncate">
                             {cand.name}
                           </h4>
-                          <p className="text-xs text-gray-500 mt-0.5">{cand.email}</p>
+                          <p className="text-xs text-gray-500 mt-0.5 truncate">{cand.email}</p>
                         </div>
                       </div>
-                      <div className="flex flex-col items-end">
-                        <span className="text-xs font-extrabold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-                          {cand.ats_score || cand.score}% Match
-                        </span>
-                        <span className="text-[10px] text-gray-400 mt-1">{cand.screened_at || 'Just Now'}</span>
+                      <div className="flex items-center gap-2 shrink-0 self-start">
+                        <div className="flex flex-col items-end">
+                          <span className="text-[10px] sm:text-xs font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+                            {cand.ats_score || cand.score}% Match
+                          </span>
+                          <span className="text-[9px] sm:text-[10px] text-gray-400 mt-1">{cand.screened_at || 'Just Now'}</span>
+                        </div>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleConfirmDelete(cand);
+                          }}
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-100 transition-all cursor-pointer flex items-center justify-center shrink-0"
+                          title="Remove Candidate"
+                        >
+                          <span className="material-symbols-outlined text-[18px]">delete</span>
+                        </button>
                       </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-gray-50">
-                      <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Applying For</div>
-                      <div className="text-xs font-semibold text-gray-700">{cand.job_title || 'Unknown Job'}</div>
+                    <div className="mt-3 pt-2.5 border-t border-gray-50">
+                      <div className="text-[9px] sm:text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">Applying For</div>
+                      <div className="text-xs font-bold text-gray-700">{cand.job_title || 'Unknown Job'}</div>
                     </div>
 
                     {cand.highlights && cand.highlights.length > 0 && (
-                      <div className="mt-3">
-                        <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Key Highlights</div>
+                      <div className="mt-2.5">
+                        <div className="text-[9px] sm:text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Key Highlights</div>
                         <div className="flex flex-wrap gap-1">
                           {cand.highlights.slice(0, 3).map((h, idx) => (
-                            <span key={idx} className="text-[10px] bg-gray-50 border border-gray-100 text-gray-600 px-2.5 py-0.5 rounded">
+                            <span key={idx} className="text-[9px] sm:text-[10px] bg-gray-50 border border-gray-100 text-gray-600 px-2 py-0.5 rounded">
                               {h}
                             </span>
                           ))}
@@ -575,7 +508,7 @@ export default function Jobs() {
                     )}
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between">
+                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
                     {cand.status === 'Interview Pending' ? (
                       <span className="text-xs font-extrabold text-emerald-600 flex items-center gap-1">
                         <span className="material-symbols-outlined text-[16px] text-emerald-500">check_circle</span>
@@ -603,7 +536,7 @@ export default function Jobs() {
                         )}
                       </button>
                     )}
-                    <span className="text-xs text-gray-400 font-medium group-hover:translate-x-1 transition-transform flex items-center gap-0.5">
+                    <span className="text-xs text-gray-400 font-semibold group-hover:translate-x-1 transition-all flex items-center gap-0.5">
                       View Details
                       <span className="material-symbols-outlined text-[16px]">chevron_right</span>
                     </span>
@@ -677,6 +610,36 @@ export default function Jobs() {
                   <p className="text-sm font-semibold">Preview not available for this file type</p>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+      {/* DELETE CONFIRMATION MODAL */}
+      {candidateToDelete && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+          <div className="bg-white border border-gray-100 rounded-2xl p-6 max-w-sm w-full shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[22px]">warning</span>
+              </div>
+              <h3 className="text-base font-extrabold text-gray-950">Remove Candidate</h3>
+            </div>
+            <p className="text-sm text-gray-600 mb-6 leading-relaxed">
+              Remove this candidate from the pipeline?
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setCandidateToDelete(null)}
+                className="px-4 py-2 border border-gray-200 text-gray-600 rounded-xl text-xs sm:text-sm font-bold hover:bg-gray-50 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => handlePerformDelete(candidateToDelete.id)}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-lg shadow-red-100 transition-colors cursor-pointer"
+              >
+                Delete Candidate
+              </button>
             </div>
           </div>
         </div>

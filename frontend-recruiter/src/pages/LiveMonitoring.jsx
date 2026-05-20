@@ -108,38 +108,38 @@ export default function LiveMonitoring() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col font-sans overflow-hidden">
+    <div className="h-[100dvh] bg-gray-50 flex flex-col font-sans overflow-hidden pb-[env(safe-area-inset-bottom)]">
       {/* Sticky Header */}
-      <header className="sticky top-0 z-50 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between shadow-sm shrink-0">
-        <div className="flex items-center gap-4">
+      <header className="sticky top-0 z-50 bg-white border-b border-gray-200 px-4 sm:px-6 py-3 sm:py-4 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:pt-[calc(1rem+env(safe-area-inset-top))] flex items-center justify-between shadow-sm shrink-0">
+        <div className="flex items-center gap-3 sm:gap-4">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
-            <span className="text-sm font-bold text-red-600 tracking-widest uppercase">
+            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+            <span className="text-xs sm:text-sm font-bold text-red-600 tracking-widest uppercase">
               LIVE
             </span>
           </div>
-          <div className="h-6 w-px bg-gray-300 mx-2"></div>
+          <div className="h-5 w-px bg-gray-300 mx-1 sm:mx-2"></div>
           <div>
-            <h1 className="text-base font-bold text-gray-900 leading-tight">
+            <h1 className="text-sm sm:text-base font-bold text-gray-900 leading-tight">
               Sarah Jenkins
             </h1>
-            <p className="text-xs text-gray-500 font-medium">
+            <p className="text-[10px] sm:text-xs text-gray-500 font-medium">
               Frontend Developer • Session ID: {sessionId || "N/A"}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 md:gap-6">
-          <div className="flex items-center gap-2 bg-gray-100 px-3 md:px-4 py-2 rounded-lg font-mono text-xs md:text-sm font-bold text-gray-700">
-            <span className="material-symbols-outlined text-[16px] md:text-[18px]">timer</span>
+        <div className="flex items-center gap-2 md:gap-6">
+          <div className="flex items-center gap-1.5 bg-gray-100 px-2 sm:px-4 py-1.5 sm:py-2 rounded-lg font-mono text-[10px] sm:text-xs md:text-sm font-bold text-gray-700">
+            <span className="material-symbols-outlined text-[14px] sm:text-[16px] md:text-[18px]">timer</span>
             {formatTime(elapsedTime)}
           </div>
           <Button
             variant="outline"
             onClick={() => navigate(-1)}
-            className="border-gray-200 text-gray-700 hover:bg-gray-100 font-bold px-3 md:px-4 py-2"
+            className="border-gray-200 text-gray-700 hover:bg-gray-100 font-bold px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm"
           >
-            <span className="material-symbols-outlined text-[18px] md:mr-2">
+            <span className="material-symbols-outlined text-[16px] sm:text-[18px] md:mr-2">
               exit_to_app
             </span>
             <span className="hidden md:inline">Exit Monitoring</span>
@@ -148,7 +148,7 @@ export default function LiveMonitoring() {
       </header>
 
       {/* Main Split Screen Layout */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-4 md:p-6 h-[calc(100vh-73px)] overflow-y-auto lg:overflow-hidden">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-6 p-4 md:p-6 overflow-y-auto lg:overflow-hidden">
         {/* Left Column: Live Q&A Feed */}
         <div className="lg:col-span-8 flex flex-col bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden relative min-h-[500px] lg:min-h-0 lg:h-full">
           <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between shrink-0">

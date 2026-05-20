@@ -82,7 +82,6 @@ export default function Notifications() {
 
   const filteredNotifications = notifications.filter(n => {
     if (activeTab === 'unread') return n.unread;
-    if (activeTab === 'alerts') return n.type === 'alert';
     return true;
   });
 
@@ -133,8 +132,7 @@ export default function Notifications() {
           <div className="flex gap-4">
             {[
               { id: 'all', label: 'All Notifications' },
-              { id: 'unread', label: `Unread (${unreadCount})` },
-              { id: 'alerts', label: 'Alerts & Warnings' }
+              { id: 'unread', label: `Unread (${unreadCount})` }
             ].map(tab => (
               <button
                 key={tab.id}
