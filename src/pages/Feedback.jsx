@@ -3,12 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Star, MessageSquare, ThumbsUp, Send, Shield, ChevronLeft } from 'lucide-react';
 
 const fbStyles = `
-  .fb-page {
-    min-height: 100vh; background: #f8fafc;
-    font-family: 'Inter', -apple-system, sans-serif;
-    display: flex; flex-direction: column;
-    color: #1e293b;
-  }
+  .fb-page { min-height: 100dvh; background: #f8fafc; font-family: 'Inter', -apple-system, sans-serif; display: flex; flex-direction: column; color: #1e293b; overflow-y: auto; overflow-x: hidden; }
   .fb-header {
     display: flex; align-items: center; padding: 16px 48px; background: #fff; border-bottom: 1px solid #e2e8f0;
     justify-content: space-between;
@@ -16,7 +11,7 @@ const fbStyles = `
   .fb-brand { font-weight: 800; font-size: 19px; color: #0f172a; display: flex; align-items: center; gap: 10px; }
   .fb-back-btn { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #64748b; cursor: pointer; border: none; background: none; }
 
-  .fb-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 64px 24px; }
+  .fb-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 64px 24px; }
   .fb-container { width: 100%; max-width: 600px; }
 
   .fb-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 24px; padding: 48px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }

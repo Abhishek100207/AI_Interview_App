@@ -6,9 +6,9 @@ import MobileNavigation from './MobileNavigation';
 
 const LayoutWrapper = ({ children, title, breadcrumbs, maxWidthClass = "max-w-7xl", currentStep }) => {
   return (
-    <div className="flex min-h-screen bg-[#F8F9FF] font-sans text-slate-800 pb-24 lg:pb-0">
+    <div className="flex min-h-[100dvh] bg-[#F8F9FF] font-sans text-slate-800 pb-24 lg:pb-0 overflow-y-auto overflow-x-hidden">
       <Sidebar />
-      <div className="flex-1 flex flex-col min-h-screen w-full overflow-x-hidden">
+      <div className="flex-1 flex flex-col min-h-0 w-full overflow-x-hidden overflow-y-auto">
         <Header title={title} breadcrumbs={breadcrumbs} />
         
         {/* {currentStep && <ApplicationRoadmap currentStep={currentStep} />} */}
