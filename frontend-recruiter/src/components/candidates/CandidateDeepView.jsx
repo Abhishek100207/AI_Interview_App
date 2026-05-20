@@ -11,8 +11,10 @@ export default function CandidateDeepView({
   onSchedule,
   onReject,
   onUpdateCandidate,
+  isScheduling,
 }) {
-  const [status] = useState("Awaiting Review");
+  const status = candidate?.status || "Awaiting Review";
+  const scheduled = status === "Interview Pending";
   const navigate = useNavigate();
 
   // Email Editing State
@@ -134,12 +136,6 @@ export default function CandidateDeepView({
         {/* Modal Header */}
         <div className="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4">
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-xl text-gray-500 transition-colors"
-            >
-              <span className="material-symbols-outlined">close</span>
-            </button>
             <div>
               <h2 className="text-lg font-bold text-gray-900">
                 Candidate Pre-Screening Profile
@@ -312,14 +308,31 @@ export default function CandidateDeepView({
                     </span>
                     Monitor Live Session
                   </Button>
-                  <Button
+                   <Button
                     onClick={onSchedule}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold h-11 rounded-xl shadow-lg shadow-blue-100 flex items-center justify-center gap-2"
+                    disabled={scheduled || isScheduling}
+                    className={`w-full font-bold h-11 rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all ${
+                      scheduled 
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-50 shadow-none' 
+                        : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-100'
+                    }`}
                   >
-                    <span className="material-symbols-outlined text-[20px]">
-                      calendar_today
-                    </span>
-                    Schedule Interview
+                    {isScheduling ? (
+                      <>
+                        <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                        Sending Invite...
+                      </>
+                    ) : scheduled ? (
+                      <>
+                        <span className="material-symbols-outlined text-[20px]">check_circle</span>
+                        Invite Sent
+                      </>
+                    ) : (
+                      <>
+                        <span className="material-symbols-outlined text-[20px]">calendar_today</span>
+                        Schedule Interview
+                      </>
+                    )}
                   </Button>
                   <Button
                     variant="outline"

@@ -27,6 +27,40 @@ export default function Profile() {
   // Security State
   const [twoFactor, setTwoFactor] = useState(false);
 
+  // Change Password Modal States
+  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({ current: '', new: '', confirm: '' });
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  const handlePasswordChangeSubmit = (e) => {
+    e.preventDefault();
+    setPasswordError('');
+    setPasswordSuccess(false);
+
+    if (passwordForm.new.length < 8) {
+      setPasswordError('New password must be at least 8 characters long.');
+      return;
+    }
+    if (passwordForm.new !== passwordForm.confirm) {
+      setPasswordError('New password and confirm password do not match.');
+      return;
+    }
+
+    setIsChangingPassword(true);
+    // Simulate password change API call
+    setTimeout(() => {
+      setIsChangingPassword(false);
+      setPasswordSuccess(true);
+      setPasswordForm({ current: '', new: '', confirm: '' });
+      setTimeout(() => {
+        setPasswordSuccess(false);
+        setShowChangePasswordModal(false);
+      }, 2000);
+    }, 1200);
+  };
+
   const handleProfileChange = (e) => {
     const { name, value } = e.target;
     setProfile(prev => ({ ...prev, [name]: value }));
@@ -303,7 +337,10 @@ export default function Profile() {
             </div>
             <div className="p-4 md:p-6 space-y-5">
               
-              <button className="w-full flex items-center justify-between py-2 group">
+              <button 
+                onClick={() => setShowChangePasswordModal(true)}
+                className="w-full flex items-center justify-between py-2 group cursor-pointer"
+              >
                 <div className="text-left">
                   <p className="text-sm font-semibold text-gray-900">Change Password</p>
                   <p className="text-xs text-gray-500 mt-0.5">Last changed 3 months ago</p>
@@ -347,6 +384,104 @@ export default function Profile() {
 
         </div>
       </div>
+      {/* Change Password Modal */}
+      {showChangePasswordModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
+            {/* Modal Header */}
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Change Password</h3>
+                <p className="text-xs text-gray-500 mt-0.5">Update your password to keep your account secure</p>
+              </div>
+              <button 
+                onClick={() => {
+                  setShowChangePasswordModal(false);
+                  setPasswordForm({ current: '', new: '', confirm: '' });
+                  setPasswordError('');
+                  setPasswordSuccess(false);
+                }}
+                className="w-8 h-8 rounded-full hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <form onSubmit={handlePasswordChangeSubmit} className="p-6 space-y-4 bg-white">
+              {passwordError && (
+                <div className="p-3 bg-red-50 text-red-600 border border-red-100 rounded-xl text-xs font-semibold animate-shake">
+                  {passwordError}
+                </div>
+              )}
+              {passwordSuccess && (
+                <div className="p-3 bg-green-50 text-green-600 border border-green-100 rounded-xl text-xs font-semibold">
+                  Password changed successfully!
+                </div>
+              )}
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Current Password</label>
+                <input 
+                  type="password"
+                  required
+                  value={passwordForm.current}
+                  onChange={(e) => setPasswordForm(prev => ({ ...prev, current: e.target.value }))}
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                  placeholder="Enter current password"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">New Password</label>
+                <input 
+                  type="password"
+                  required
+                  value={passwordForm.new}
+                  onChange={(e) => setPasswordForm(prev => ({ ...prev, new: e.target.value }))}
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                  placeholder="At least 8 characters"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Confirm New Password</label>
+                <input 
+                  type="password"
+                  required
+                  value={passwordForm.confirm}
+                  onChange={(e) => setPasswordForm(prev => ({ ...prev, confirm: e.target.value }))}
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                  placeholder="Re-enter new password"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-3">
+                <button 
+                  type="button"
+                  onClick={() => {
+                    setShowChangePasswordModal(false);
+                    setPasswordForm({ current: '', new: '', confirm: '' });
+                    setPasswordError('');
+                    setPasswordSuccess(false);
+                  }}
+                  className="px-4 py-2 border border-gray-200 text-gray-700 text-xs font-bold rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit"
+                  disabled={isChangingPassword}
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {isChangingPassword ? 'Updating...' : 'Update Password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

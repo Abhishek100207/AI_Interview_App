@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-export default function CandidateCard({ candidate, onViewFullReport, onUpdateCandidate, onSchedule }) {
-  const [scheduled] = useState(false);
+export default function CandidateCard({ candidate, onViewFullReport, onUpdateCandidate, onSchedule, isScheduling }) {
+  const scheduled = candidate?.status === 'Interview Pending';
   
   // Email Editing State
   const [isEditingEmail, setIsEditingEmail] = useState(false);
@@ -176,16 +176,21 @@ export default function CandidateCard({ candidate, onViewFullReport, onUpdateCan
             >
               View Full AI Report
             </button>
-            <button 
+             <button 
               onClick={onSchedule}
-              disabled={scheduled}
+              disabled={scheduled || isScheduling}
               className={`w-full py-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${
                 scheduled 
                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
                   : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
               }`}
             >
-              {scheduled ? (
+              {isScheduling ? (
+                <>
+                  <span className="w-4 h-4 border-2 border-gray-700 border-t-transparent rounded-full animate-spin"></span>
+                  Sending Invite...
+                </>
+              ) : scheduled ? (
                 <>
                   <span className="material-symbols-outlined text-sm">check_circle</span>
                   Invite Sent

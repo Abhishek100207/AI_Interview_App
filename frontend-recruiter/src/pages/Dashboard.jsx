@@ -1,6 +1,11 @@
 
 
+import { useState } from 'react';
+
 export default function Dashboard() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
   const stats = [
     { label: 'Total Jobs', value: '24', icon: 'work', change: '+2 this week', color: 'text-blue-600', bg: 'bg-blue-50' },
     { label: 'Total Candidates', value: '1,482', icon: 'group', change: '15 new', color: 'text-indigo-600', bg: 'bg-indigo-50' },
@@ -11,7 +16,17 @@ export default function Dashboard() {
     { title: 'AI Interview Completed', detail: 'Alex Rivera scored 92% for the Senior UX Designer role.', time: '2 hours ago', icon: 'check_circle', iconColor: 'text-emerald-600', iconBg: 'bg-emerald-50' },
     { title: 'New Application', detail: 'Sarah Chen applied for the Product Manager position.', time: '5 hours ago', icon: 'person_add', iconColor: 'text-blue-600', iconBg: 'bg-blue-50' },
     { title: 'Job Posted', detail: 'Technical Lead is now live on 4 recruitment platforms.', time: 'Yesterday', icon: 'campaign', iconColor: 'text-violet-600', iconBg: 'bg-violet-50' },
+    { title: 'Interview Scheduled', detail: 'Sarah Jenkins scheduled an interview for tomorrow at 2 PM.', time: '1 day ago', icon: 'calendar_month', iconColor: 'text-blue-600', iconBg: 'bg-blue-50' },
+    { title: 'System Warning', detail: 'Candidate Mark Thompson was flagged for abnormal tab switching activity.', time: '2 days ago', icon: 'warning', iconColor: 'text-amber-600', iconBg: 'bg-amber-50' },
+    { title: 'AI Screening Completed', detail: 'John Doe scored 88% ATS match for Full-Stack Developer.', time: '2 days ago', icon: 'analytics', iconColor: 'text-blue-600', iconBg: 'bg-blue-50' },
+    { title: 'Job Draft Saved', detail: 'Draft for Backend Engineer (Python/Django) was saved.', time: '3 days ago', icon: 'edit_note', iconColor: 'text-gray-600', iconBg: 'bg-gray-100' },
+    { title: 'Candidate Shortlisted', detail: 'Jane Smith was shortlisted for the Product Designer role.', time: '4 days ago', icon: 'star', iconColor: 'text-indigo-600', iconBg: 'bg-indigo-50' },
   ];
+
+  const filteredActivities = activities.filter(activity => 
+    activity.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    activity.detail.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="space-y-6">
@@ -46,12 +61,15 @@ export default function Dashboard() {
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <div className="px-4 md:px-6 py-4 border-b border-gray-100 flex items-center justify-between">
           <h2 className="text-lg font-medium text-gray-900">Recent Activity</h2>
-          <button className="text-sm text-blue-600 font-semibold hover:underline">
+          <button 
+            onClick={() => setIsModalOpen(true)}
+            className="text-sm text-blue-600 font-semibold hover:underline cursor-pointer"
+          >
             View All
           </button>
         </div>
         <div className="divide-y divide-gray-100">
-          {activities.map((activity, i) => (
+          {activities.slice(0, 3).map((activity, i) => (
             <div key={i} className="px-4 md:px-6 py-4 flex items-center gap-4 hover:bg-gray-50 transition-colors cursor-pointer">
               <div className={`${activity.iconBg} ${activity.iconColor} w-10 h-10 rounded-full flex items-center justify-center shrink-0`}>
                 <span className="material-symbols-outlined text-[20px]">{activity.icon}</span>
@@ -67,6 +85,82 @@ export default function Dashboard() {
           ))}
         </div>
       </div>
+
+      {/* View All Activity Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
+            {/* Modal Header */}
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">All Recent Activity</h3>
+                <p className="text-xs text-gray-500 mt-0.5">Hiring pipeline and system audit trails</p>
+              </div>
+              <button 
+                onClick={() => {
+                  setIsModalOpen(false);
+                  setSearchQuery('');
+                }}
+                className="w-8 h-8 rounded-full hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            {/* Search Activity */}
+            <div className="p-4 border-b border-gray-100 bg-white">
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">search</span>
+                <input 
+                  type="text"
+                  placeholder="Search activity by title or details..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                />
+              </div>
+            </div>
+
+            {/* Modal Body / Activities List */}
+            <div className="flex-1 overflow-y-auto divide-y divide-gray-100 bg-white min-h-[300px]">
+              {filteredActivities.length > 0 ? (
+                filteredActivities.map((activity, i) => (
+                  <div key={i} className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50 transition-colors">
+                    <div className={`${activity.iconBg} ${activity.iconColor} w-10 h-10 rounded-full flex items-center justify-center shrink-0`}>
+                      <span className="material-symbols-outlined text-[20px]">{activity.icon}</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-gray-900">{activity.title}</p>
+                      <p className="text-xs md:text-sm text-gray-500 mt-0.5">{activity.detail}</p>
+                    </div>
+                    <div className="text-xs text-gray-400 whitespace-nowrap self-start mt-1">
+                      {activity.time}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="p-12 text-center text-gray-400">
+                  <span className="material-symbols-outlined text-4xl mb-2">search_off</span>
+                  <p className="text-sm font-medium">No activities match your search</p>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end">
+              <button 
+                onClick={() => {
+                  setIsModalOpen(false);
+                  setSearchQuery('');
+                }}
+                className="px-5 py-2 bg-gray-900 text-white text-sm font-bold rounded-xl hover:bg-gray-800 transition-colors cursor-pointer"
+              >
+                Close View
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

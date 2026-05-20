@@ -12,22 +12,25 @@ export default function Header() {
       </div>
 
       <div className="flex items-center gap-3">
-      <div className="relative cursor-pointer p-1 text-gray-600 hover:text-gray-900 transition-colors">
-        <span className="material-symbols-outlined text-[20px]">notifications</span>
-        <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
-      </div>
+        <Link 
+          to="/notifications" 
+          className="relative cursor-pointer p-1 text-gray-600 hover:text-gray-900 transition-colors"
+        >
+          <span className="material-symbols-outlined text-[20px]">notifications</span>
+          <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+        </Link>
 
-      {/* Profile / Avatar */}
-      <Link 
-        to="/profile"
-        className="h-8 w-8 rounded-full border border-gray-200 cursor-pointer overflow-hidden transition-all hover:ring-2 hover:ring-blue-100 hover:border-blue-300"
-      >
-        <img 
-          alt="User avatar" 
-          className="w-full h-full object-cover" 
-          src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmvBX-647LA6O6SIxndP35O-gyyWWjhbQDE5zZU-AprQZijFLPhOU7d6TNzZLX7MA5S1pXbrPZNawPbMdwUMhudKoaKDHiR-liCZ9yCDmQw6JNMy6Qqw8152Ym-mQ6VOnCKm3EUgkExjSXurU23AFGCfDgynLfxUYMKyNWlYWS-EfTjZjYEzKNNiiX8OpSW4oIfQ3okofRLPTOHLrbRrQQIHivtX0-8vbQIaKshHJDeKENclpRaQafLg5vnppQpf9cuifRg_PaqxE" 
-        />
-      </Link>
+        {/* Profile / Avatar */}
+        <Link 
+          to="/profile"
+          className="h-8 w-8 rounded-full border border-gray-200 cursor-pointer overflow-hidden transition-all hover:ring-2 hover:ring-blue-100 hover:border-blue-300"
+        >
+          <img 
+            alt="User avatar" 
+            className="w-full h-full object-cover" 
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmvBX-647LA6O6SIxndP35O-gyyWWjhbQDE5zZU-AprQZijFLPhOU7d6TNzZLX7MA5S1pXbrPZNawPbMdwUMhudKoaKDHiR-liCZ9yCDmQw6JNMy6Qqw8152Ym-mQ6VOnCKm3EUgkExjSXurU23AFGCfDgynLfxUYMKyNWlYWS-EfTjZjYEzKNNiiX8OpSW4oIfQ3okofRLPTOHLrbRrQQIHivtX0-8vbQIaKshHJDeKENclpRaQafLg5vnppQpf9cuifRg_PaqxE" 
+          />
+        </Link>
       </div>
     </header>
   );
