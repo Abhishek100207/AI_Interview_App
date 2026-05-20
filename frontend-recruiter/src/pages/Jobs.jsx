@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import UploadBox from '@/components/common/UploadBox';
+import { 
+  EmptyCard, 
+  SelectedCard, 
+  LoadingCard, 
+  JDSuccessCard, 
+  ResumeSuccessCard 
+} from '@/components/candidates/AIUploadCard';
 import CandidateCard from '@/components/common/CandidateCard';
 import CandidateDeepView from '@/components/candidates/CandidateDeepView';
 
@@ -17,6 +23,7 @@ export default function Jobs() {
   const [analysisResult, setAnalysisResult] = useState(null);
   const [showDeepView, setShowDeepView] = useState(false);
   const [selectedCandidate, setSelectedCandidate] = useState(null);
+  const [previewFile, setPreviewFile] = useState(null);
 
   // Scheduling state for loading indicator
   const [schedulingCandidateId, setSchedulingCandidateId] = useState(null);
@@ -126,9 +133,6 @@ export default function Jobs() {
       localStorage.setItem('screened_candidates', JSON.stringify(updatedList));
 
       setMessage({ type: 'success', text: '✅ Analysis completed successfully!' });
-      
-      setJdFile(null);
-      setResumeFile(null);
 
     } catch (error) {
       setMessage({ type: 'error', text: error.message });
@@ -266,19 +270,161 @@ export default function Jobs() {
         <div className="space-y-8 animate-in fade-in duration-300">
           {/* Upload Section */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <UploadBox 
-              icon="description"
-              title={jdFile ? jdFile.name : "Upload Job Description"}
-              description="PDF, DOCX, or text content"
-              onFileSelect={setJdFile}
-            />
-            <UploadBox 
-              icon="upload_file"
-              title={resumeFile ? resumeFile.name : "Upload Candidate Resume"}
-              description="PDF or DOCX supported"
-              onFileSelect={setResumeFile}
-            />
+            {/* Job Description Card */}
+            {loading ? (
+              <LoadingCard type="jd" />
+            ) : analysisResult ? (
+              <JDSuccessCard
+                file={jdFile || { name: analysisResult.filename || "Job_Description.pdf" }}
+                skills={analysisResult.job_config?.skills || jobConfig?.skills || []}
+                onReplace={(file) => {
+                  setJdFile(file);
+                  setAnalysisResult(null);
+                }}
+                onRemove={() => {
+                  setJdFile(null);
+                  setAnalysisResult(null);
+                }}
+                onPreview={() => {
+                  if (jdFile) {
+                    setPreviewFile({
+                      name: jdFile.name,
+                      url: URL.createObjectURL(jdFile),
+                      type: 'jd'
+                    });
+                  } else {
+                    alert("Job description is displayed under the Active Job Configuration section below.");
+                  }
+                }}
+              />
+            ) : jdFile ? (
+              <SelectedCard
+                file={jdFile}
+                type="jd"
+                onRemove={() => setJdFile(null)}
+                onReplace={setJdFile}
+                disabled={loading}
+              />
+            ) : (
+              <EmptyCard
+                icon="description"
+                title="Upload Job Description"
+                description="PDF, DOCX, or text content"
+                onFileSelect={setJdFile}
+                disabled={loading}
+              />
+            )}
+
+            {/* Candidate Resume Card */}
+            {loading ? (
+              <LoadingCard type="resume" />
+            ) : analysisResult ? (
+              <ResumeSuccessCard
+                file={resumeFile || { name: analysisResult.filename || "Resume.pdf" }}
+                candidateName={analysisResult.name}
+                email={analysisResult.email}
+                atsScore={analysisResult.ats_score}
+                onPreview={() => {
+                  if (resumeFile) {
+                    setPreviewFile({
+                      name: resumeFile.name,
+                      url: URL.createObjectURL(resumeFile),
+                      type: 'resume'
+                    });
+                  } else if (analysisResult.local_resume_url || analysisResult.resume_url) {
+                    setPreviewFile({
+                      name: analysisResult.filename || "Resume.pdf",
+                      url: analysisResult.local_resume_url || analysisResult.resume_url,
+                      type: 'resume'
+                    });
+                  } else {
+                    setSelectedCandidate(analysisResult);
+                    setShowDeepView(true);
+                  }
+                }}
+                onUpdateEmail={(newEmail) => {
+                  handleUpdateCandidate({ email: newEmail });
+                }}
+                onReplace={(file) => {
+                  setResumeFile(file);
+                  setAnalysisResult(null);
+                }}
+                onRemove={() => {
+                  setResumeFile(null);
+                  setAnalysisResult(null);
+                }}
+              />
+            ) : resumeFile ? (
+              <SelectedCard
+                file={resumeFile}
+                type="resume"
+                onRemove={() => setResumeFile(null)}
+                onReplace={setResumeFile}
+                disabled={loading}
+              />
+            ) : (
+              <EmptyCard
+                icon="upload_file"
+                title="Upload Candidate Resume"
+                description="PDF or DOCX supported"
+                onFileSelect={setResumeFile}
+                disabled={loading}
+              />
+            )}
           </div>
+
+          {/* AI EXTRACTION UX FEEDBACK BANNER */}
+          {analysisResult && (
+            <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-4 md:p-5 shadow-sm space-y-3 relative overflow-hidden group animate-in fade-in slide-in-from-top-2 duration-300">
+              <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                <span className="material-symbols-outlined text-7xl text-emerald-950 select-none">
+                  auto_awesome
+                </span>
+              </div>
+              
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white shrink-0">
+                  <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">
+                    AI successfully extracted candidate information
+                  </h4>
+                  <p className="text-[11px] text-slate-500">
+                    Candidate details and required skills have been successfully matched.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-emerald-100/50">
+                <div>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                    Extracted Email
+                  </span>
+                  <p className="text-xs font-semibold text-slate-800 mt-0.5 truncate">
+                    {analysisResult.email}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                    Detected Skills
+                  </span>
+                  <p className="text-xs font-semibold text-slate-800 mt-0.5 truncate">
+                    {analysisResult.skills ? analysisResult.skills.join(", ") : "None"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                    ATS Match Score
+                  </span>
+                  <p className="text-xs font-bold text-emerald-600 mt-0.5 flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    {analysisResult.ats_score}% Match
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="flex justify-end">
             <button 
@@ -494,6 +640,47 @@ export default function Jobs() {
            setMessage({ type: 'info', text: 'Candidate rejected and removed from pipeline.' });
         }}
       />
+
+      {/* DOCUMENT PREVIEW MODAL */}
+      {previewFile && (
+        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 md:p-6 animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl w-full max-w-4xl h-[85vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[20px]">
+                    {previewFile.type === 'jd' ? 'description' : 'picture_as_pdf'}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-800 text-sm truncate max-w-xs md:max-w-md">{previewFile.name}</h3>
+                  <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">File Preview</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setPreviewFile(null)}
+                className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer transition-colors"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+            <div className="flex-1 bg-slate-100 p-4 flex items-center justify-center overflow-auto">
+              {previewFile.url ? (
+                <iframe 
+                  src={previewFile.url} 
+                  className="w-full h-full rounded-lg border border-slate-200 shadow-sm"
+                  title="Document Preview"
+                />
+              ) : (
+                <div className="text-center text-slate-400 py-12">
+                  <span className="material-symbols-outlined text-5xl mb-2">find_in_page</span>
+                  <p className="text-sm font-semibold">Preview not available for this file type</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

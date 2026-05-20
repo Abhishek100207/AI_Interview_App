@@ -134,7 +134,7 @@ export default function CandidateDeepView({
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-0 md:p-6 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-300">
       <div className="bg-gray-50 w-full h-full md:h-[95vh] max-w-7xl md:rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
         {/* Modal Header */}
-        <div className="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between shrink-0">
+        <div className="bg-white border-b border-gray-100 px-4 sm:px-6 py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4">
             <div>
               <h2 className="text-lg font-bold text-gray-900">
@@ -158,40 +158,36 @@ export default function CandidateDeepView({
             {/* Left Column - Candidate Info & Resume Preview */}
             <div className="lg:col-span-8 space-y-6">
               {/* Candidate Summary Card */}
-              <div className="bg-white border border-gray-100 rounded-2xl p-4 md:p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                <div className="flex items-center gap-6 flex-1 min-w-0">
-                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-blue-100 border-4 border-white shrink-0">
-                    {name
-                      .split(" ")
-                      .map((n) => n[0])
-                      .join("")
-                      .toUpperCase()}
+              <div className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6">
+                <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6 flex-1 min-w-0 w-full">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xl sm:text-2xl font-bold shadow-lg shadow-blue-100 border-4 border-white shrink-0">
+                    {name ? name.split(" ").filter(Boolean).map((n) => n[0]).join("").toUpperCase() : "C"}
                   </div>
-                  <div className="space-y-1 flex-1 min-w-0">
-                    <div className="flex items-center gap-3">
-                      <h1 className="text-3xl font-semibold text-gray-900 leading-tight truncate">
+                  <div className="space-y-2 flex-1 min-w-0 w-full">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 leading-tight truncate flex-1 min-w-0">
                         {name}
                       </h1>
-                    </div>
-                    <div className="mt-1">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border inline-flex items-center gap-1.5 ${currentStatus.color}`}
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
-                        {currentStatus.label}
-                      </span>
+                      <div className="shrink-0">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border inline-flex items-center gap-1.5 ${currentStatus.color}`}
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
+                          {currentStatus.label}
+                        </span>
+                      </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-500">
-                      <div className="flex flex-col gap-1 w-full max-w-md">
+                    <div className="flex flex-col gap-2 mt-3 text-sm text-gray-500 w-full">
+                      <div className="w-full min-w-0">
                         {isEditingEmail ? (
-                          <div className="space-y-2">
-                            <div className="flex flex-col sm:flex-row gap-2">
+                          <div className="space-y-2 w-full">
+                            <div className="flex flex-col sm:flex-row gap-2 w-full">
                               <Input
                                 value={editedEmail}
                                 onChange={(e) => setEditedEmail(e.target.value)}
                                 placeholder="Candidate Email"
-                                className={`h-9 text-sm px-3 py-2 rounded-lg border-gray-200 focus:ring-blue-500 ${emailError ? "border-red-500" : ""}`}
+                                className={`h-9 text-sm px-3 py-2 rounded-lg border-gray-200 focus:ring-blue-500 w-full ${emailError ? "border-red-500" : ""}`}
                                 autoFocus
                               />
                               <div className="flex gap-2 shrink-0">
@@ -199,7 +195,7 @@ export default function CandidateDeepView({
                                   size="sm"
                                   onClick={handleSaveEmail}
                                   disabled={isSavingEmail}
-                                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 h-9 font-bold"
+                                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 h-9 font-bold flex-1 sm:flex-none"
                                 >
                                   {isSavingEmail ? (
                                     <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
@@ -211,7 +207,7 @@ export default function CandidateDeepView({
                                   variant="outline"
                                   size="sm"
                                   onClick={handleCancelEdit}
-                                  className="border-gray-200 text-gray-600 h-9 px-4 font-bold"
+                                  className="border-gray-200 text-gray-600 h-9 px-4 font-bold flex-1 sm:flex-none"
                                 >
                                   Cancel
                                 </Button>
@@ -225,14 +221,14 @@ export default function CandidateDeepView({
                           </div>
                         ) : (
                           <div
-                            className="flex items-center gap-1.5 group cursor-pointer"
+                            className="flex items-center gap-2 group cursor-pointer hover:text-gray-900 transition-colors w-full min-w-0"
                             onClick={handleStartEdit}
                           >
-                            <span className="material-symbols-outlined text-[18px]">
+                            <span className="material-symbols-outlined text-gray-400 text-[18px] shrink-0">
                               mail
                             </span>
-                            <span className="truncate">{email}</span>
-                            <span className="material-symbols-outlined text-[16px] opacity-0 group-hover:opacity-100 text-gray-400 hover:text-blue-500 transition-all">
+                            <span className="truncate flex-1 min-w-0">{email}</span>
+                            <span className="material-symbols-outlined text-[16px] opacity-0 group-hover:opacity-100 text-gray-400 hover:text-blue-500 transition-all shrink-0">
                               edit
                             </span>
                           </div>
@@ -240,26 +236,26 @@ export default function CandidateDeepView({
                       </div>
 
                       {!isEditingEmail && (
-                        <>
-                          <div className="flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-[18px]">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-2 w-full min-w-0">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="material-symbols-outlined text-gray-400 text-[18px] shrink-0">
                               call
                             </span>
-                            {phone}
+                            <span className="truncate flex-1 min-w-0">{phone}</span>
                           </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-[18px]">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="material-symbols-outlined text-gray-400 text-[18px] shrink-0">
                               work
                             </span>
-                            {jobConfig?.title || "Applied Role"}
+                            <span className="truncate flex-1 min-w-0">{jobConfig?.title || "Applied Role"}</span>
                           </div>
-                        </>
+                        </div>
                       )}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-col items-center justify-center gap-2">
+                <div className="flex flex-col items-center justify-center gap-2 self-center md:self-auto">
                   <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                     JD Match Score
                   </span>
@@ -297,7 +293,7 @@ export default function CandidateDeepView({
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-3 min-w-[200px]">
+                <div className="flex flex-col gap-3 w-full md:w-auto md:min-w-[200px]">
                   {/* New Monitor Live Session Button */}
                   <Button
                     onClick={() => navigate(`/live-monitoring/mock-session-${candidate.id || 123}`)}
@@ -421,8 +417,8 @@ export default function CandidateDeepView({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
-                  <h4 className="text-[11px] font-bold text-indigo-400 uppercase tracking-widest mb-2">
+                <div className="space-y-2 relative z-10">
+                  <h4 className="text-[11px] font-bold text-indigo-400 uppercase tracking-widest">
                     JD Match Explanation
                   </h4>
                   <p className="text-sm text-gray-700 leading-relaxed">
@@ -432,32 +428,35 @@ export default function CandidateDeepView({
                     well.
                   </p>
                 </div>
-                <div className="space-y-2 mt-4">
-                  <div className="flex items-center gap-2 text-sm text-gray-700">
-                    <span className="material-symbols-outlined text-emerald-500 text-[18px]">
-                      check_circle
-                    </span>
-                    <span className="font-bold text-[11px] uppercase tracking-wider">
-                      Strengths
-                    </span>
-                  </div>
-                  <ul className="space-y-1.5 ml-7">
-                    <li className="text-xs text-gray-700 flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      Strong React and TypeScript expertise
-                    </li>
-                    <li className="text-xs text-gray-700 flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      Good experience in building scalable web apps
-                    </li>
-                    <li className="text-xs text-gray-700 flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      Great match with required skills
-                    </li>
-                  </ul>
-                </div>
 
-                <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10 mt-4">
+                  {/* Strengths */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-sm text-gray-700">
+                      <span className="material-symbols-outlined text-emerald-500 text-[18px]">
+                        check_circle
+                      </span>
+                      <span className="font-bold text-[11px] uppercase tracking-wider">
+                        Strengths
+                      </span>
+                    </div>
+                    <ul className="space-y-1.5 ml-7">
+                      <li className="text-xs text-gray-700 flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Strong React and TypeScript expertise
+                      </li>
+                      <li className="text-xs text-gray-700 flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Good experience in building scalable web apps
+                      </li>
+                      <li className="text-xs text-gray-700 flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Great match with required skills
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Concerns */}
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-sm text-gray-700">
                       <span className="material-symbols-outlined text-amber-500 text-[18px]">
