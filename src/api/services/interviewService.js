@@ -1,30 +1,29 @@
-import { MOCK_INTERVIEW_QUESTIONS, MOCK_INTERVIEW_RESULTS } from '../mockData';
-
-const USE_MOCK = true;
-const MOCK_DELAY = 500;
-
-const delay = (ms) => new Promise(r => setTimeout(r, ms));
+import api from '../client';
 
 export const interviewService = {
-  async getQuestions() {
-    if (USE_MOCK) {
-      await delay(MOCK_DELAY);
-      return [...MOCK_INTERVIEW_QUESTIONS];
-    }
+  async startInterview(token) {
+    // Calls the backend to generate the first question
+    const response = await api.post('/v1/interviews/start-interview/', { token });
+    return response.data;
   },
 
-  async submitAnswer(questionId, transcript) {
-    if (USE_MOCK) {
-      console.log(`Submitting answer for ${questionId}:`, transcript);
-      await delay(400);
-      return { success: true };
-    }
+  async submitAnswer(interviewId, questionText, answerText, questionIndex) {
+    // Sends the candidate's answer and receives the next dynamically generated question
+    const response = await api.post('/v1/interviews/submit-answer/', {
+      interview_id: interviewId,
+      question_text: questionText,
+      answer_text: answerText,
+      question_index: questionIndex
+    });
+    return response.data;
   },
 
-  async getResults() {
-    if (USE_MOCK) {
-      await delay(MOCK_DELAY);
-      return { ...MOCK_INTERVIEW_RESULTS };
+  async getResults(interviewId) {
+    const params = {};
+    if (interviewId) {
+      params.interview_id = interviewId;
     }
+    const response = await api.get('/v1/interviews/get-results/', { params });
+    return response.data;
   }
 };

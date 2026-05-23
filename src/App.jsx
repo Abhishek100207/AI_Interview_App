@@ -13,6 +13,7 @@ import Feedback from './pages/Feedback';
 import Login from './pages/Login';
 import Results from './pages/Results';
 import NotFound from './pages/NotFound';
+import SessionHandler from './components/SessionHandler';
 
 function App() {
   return (
@@ -20,6 +21,9 @@ function App() {
       <InterviewProvider>
         <BrowserRouter>
           <Routes>
+            {/* Session Initializer */}
+            <Route path="/interview/:token" element={<SessionHandler />} />
+
             {/* Interview Flow — Public (no auth required) */}
             <Route path="/system-check" element={<SystemCheck />} />
             <Route path="/waiting-room" element={<WaitingRoom />} />
@@ -27,11 +31,9 @@ function App() {
             <Route path="/submission" element={<Submission />} />
             <Route path="/feedback" element={<Feedback />} />
 
-            {/* Results Access — Auth required */}
+            {/* Results Access */}
             <Route path="/login" element={<Login />} />
-            <Route path="/results" element={
-              <ProtectedRoute><Results /></ProtectedRoute>
-            } />
+            <Route path="/results" element={<Results />} />
 
             {/* Entry point is system-check */}
             <Route path="/" element={<Navigate to="/system-check" replace />} />

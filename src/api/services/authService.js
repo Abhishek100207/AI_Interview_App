@@ -1,36 +1,31 @@
-import { MOCK_LOGIN_RESPONSE } from '../mockData';
-
-const USE_MOCK = true;
-const MOCK_DELAY = 600;
-
-const delay = (ms) => new Promise(r => setTimeout(r, ms));
+import api from '../client';
 
 export const authService = {
   async login(email, password) {
-    if (USE_MOCK) {
-      await delay(MOCK_DELAY);
-      if (email && password) {
-        return { ...MOCK_LOGIN_RESPONSE };
-      }
-      throw new Error('Invalid credentials');
-    }
-    // Real API integration would go here
-    // return api.post('/auth/login', { email, password });
+    const response = await api.post('/v1/auth/login/', { email, password });
+    return {
+      token: response.data.access,
+      refresh: response.data.refresh,
+      user: response.data.user
+    };
   },
 
   async logout() {
-    if (USE_MOCK) {
-      await delay(200);
-      return true;
-    }
+    localStorage.removeItem('token');
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('interview_id');
+    return true;
   },
 
   async getSession() {
-    if (USE_MOCK) {
-      const token = localStorage.getItem('token');
-      if (!token) return null;
-      await delay(300);
-      return MOCK_LOGIN_RESPONSE.user;
+    const token = localStorage.getItem('token') || localStorage.getItem('access_token');
+    if (!token) return null;
+    
+    try {
+      const response = await api.get('/v1/auth/me/');
+      return response.data;
+    } catch (error) {
+      return null;
     }
   }
 };

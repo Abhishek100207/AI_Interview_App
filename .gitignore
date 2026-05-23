@@ -1,38 +1,24 @@
-# Secrets — NEVER commit these
-.env
-.env.*
-!.env.example
-*.pem
-*.p12
-*.json.key
-google-credentials.json
-backend/keys/
-
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-dist/
-build/
-.venv/
-venv/
-env/
-
-# Node
-node_modules/
-dist/
-.cache/
-
-# Django
-db.sqlite3
-staticfiles/
-media/
-
-# IDE
-.vscode/
-.idea/
-*.DS_Store
-
 # Logs
+logs
 *.log
-logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
