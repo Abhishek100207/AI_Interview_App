@@ -43,22 +43,22 @@ const Login = () => {
         </div>
       </header>
 
-      <main className="relative z-10 flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-[440px] animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="text-center mb-10">
-            <h1 className="text-3xl font-black text-slate-900 mb-3 tracking-tight">Welcome Back</h1>
-            <p className="text-slate-500 font-medium">Access your secure interview evaluation report</p>
+      <main className="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div className="w-full max-w-[440px] px-2 sm:px-0 animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="text-center mb-6 sm:mb-10">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2 sm:mb-3 tracking-tight">Welcome Back</h1>
+            <p className="text-slate-500 text-sm sm:text-base font-medium">Access your secure interview evaluation report</p>
           </div>
-
-          <div className="bg-white rounded-3xl border border-slate-200/60 p-8 shadow-xl shadow-slate-200/40">
+ 
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/60 p-5 sm:p-8 shadow-xl shadow-slate-200/40">
             {error && (
               <div className="mb-6 p-4 bg-red-50 border border-red-100 text-red-600 text-sm font-semibold rounded-xl flex items-center gap-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                 {error}
               </div>
             )}
-
-            <form onSubmit={handleSubmit} className="space-y-6">
+ 
+            <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
               <div>
                 <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-2 px-1">Email or Tracking ID</label>
                 <input 
@@ -67,10 +67,10 @@ const Login = () => {
                   onChange={e => setEmail(e.target.value)} 
                   placeholder="candidate@company.com" 
                   required 
-                  className="w-full h-13 px-5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
+                  className="w-full h-12 sm:h-13 px-4 sm:px-5 bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
                 />
               </div>
-
+ 
               <div>
                 <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-2 px-1">Access Password</label>
                 <div className="relative">
@@ -80,22 +80,22 @@ const Login = () => {
                     onChange={e => setPassword(e.target.value)} 
                     placeholder="••••••••" 
                     required 
-                    className="w-full h-13 px-5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
+                    className="w-full h-12 sm:h-13 px-4 sm:px-5 bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
                   />
                   <button 
                     type="button" 
                     onClick={() => setShowPw(!showPw)} 
-                    className="absolute right-4 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600 transition-colors"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                   >
                     {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
               </div>
-
+ 
               <button 
                 type="submit" 
                 disabled={loading} 
-                className="group w-full h-14 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-200 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 active:scale-[0.98]"
+                className="group w-full h-12 sm:h-14 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl sm:rounded-2xl shadow-lg shadow-blue-200 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 active:scale-[0.98] min-h-[44px]"
               >
                 {loading ? 'Authenticating...' : (
                   <>
@@ -105,9 +105,9 @@ const Login = () => {
                 )}
               </button>
             </form>
-
-            <div className="mt-8 pt-8 border-t border-slate-100 text-center">
-              <p className="text-slate-400 text-sm font-medium">
+ 
+            <div className="mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-slate-100 text-center">
+              <p className="text-slate-400 text-xs sm:text-sm font-medium">
                 Need assistance? <a href="#" className="text-blue-600 hover:underline">Contact Support</a>
               </p>
             </div>

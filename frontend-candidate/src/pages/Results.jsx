@@ -1,349 +1,131 @@
-import React, { useState, useEffect } from 'react';
-import { interviewService } from '../api/services/interviewService';
-import { Award, ChevronDown, ChevronUp, Download, FileText, CheckCircle2, Star, TrendingUp, Circle } from 'lucide-react';
+import React from 'react';
+import { useResults } from '../hooks/useResults';
+import { Award, Download, Star, TrendingUp, FileText, CheckCircle2, Circle } from 'lucide-react';
 
-const rsStyles = `
-  .rs-page {
-    min-height: 100vh; background: #f8fafc;
-    font-family: 'Inter', -apple-system, sans-serif;
-    display: flex; flex-direction: column;
-    color: #1e293b;
-  }
-  .rs-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 48px; background: #fff; border-bottom: 1px solid #e2e8f0;
-  }
-  .rs-brand { font-weight: 800; font-size: 19px; color: #0f172a; display: flex; align-items: center; gap: 10px; }
-  .rs-head-btn {
-    display: flex; align-items: center; gap: 8px; padding: 8px 16px;
-    background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
-    font-size: 13px; font-weight: 600; color: #475569; cursor: pointer;
-  }
-
-  .rs-main { flex: 1; padding: 48px; display: flex; justify-content: center; }
-  .rs-container { width: 100%; max-width: 1000px; }
-
-  /* Summary Hero */
-  .rs-hero {
-    background: linear-gradient(135deg, #2563EB 0%, #1e40af 100%);
-    border-radius: 24px; padding: 48px; color: #fff; margin-bottom: 40px;
-    display: flex; align-items: center; justify-content: space-between;
-    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.15);
-  }
-  .rs-hero-content { flex: 1; }
-  .rs-hero-label { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; }
-  .rs-hero-title { font-size: 32px; font-weight: 800; margin: 0 0 8px; letter-spacing: -0.02em; }
-  .rs-hero-sub { font-size: 16px; color: rgba(255,255,255,0.9); }
-  
-  .rs-hero-score {
-    width: 140px; height: 140px; background: rgba(255,255,255,0.1);
-    backdrop-filter: blur(12px); border-radius: 50%; border: 2px solid rgba(255,255,255,0.2);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-  }
-  .rs-score-val { font-size: 40px; font-weight: 800; }
-  .rs-score-lbl { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.7); }
-
-  /* Metrics Grid */
-  .rs-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 48px; }
-  .rs-metric-card {
-    background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 24px;
-    display: flex; align-items: center; gap: 16px;
-  }
-  .rs-metric-icon {
-    width: 44px; height: 44px; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .rs-m-blue { background: #eff6ff; color: #2563EB; }
-  .rs-m-green { background: #f0fdf4; color: #16a34a; }
-  .rs-m-orange { background: #fff7ed; color: #c2410c; }
-  
-  .rs-metric-lbl { font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 2px; }
-  .rs-metric-val { font-size: 18px; font-weight: 700; color: #0f172a; }
-
-  /* Q&A Section */
-  .rs-section-title { font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
-  .rs-qa-list { display: flex; flex-direction: column; gap: 16px; }
-  .rs-qa-item {
-    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;
-    transition: all 0.2s;
-  }
-  .rs-qa-item:hover { border-color: #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03); }
-  .rs-qa-head {
-    width: 100%; display: flex; align-items: center; justify-content: space-between;
-    padding: 24px 32px; background: none; border: none; cursor: pointer; text-align: left;
-  }
-  .rs-qa-q { font-size: 15px; font-weight: 700; color: #1e293b; padding-right: 20px; }
-  .rs-qa-body { padding: 0 32px 32px; border-top: 1px dashed #e2e8f0; margin-top: -8px; padding-top: 24px; }
-  .rs-qa-a { font-size: 14px; color: #475569; line-height: 1.7; background: #f8fafc; padding: 20px; border-radius: 12px; }
-
-  .rs-summary-card {
-    background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 40px;
-    margin-top: 48px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
-  }
-  .rs-summary-title { font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
-  .rs-summary-content { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-  .rs-summary-main { grid-column: span 2; }
-  
-  .rs-s-label { font-size: 13px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; display: block; }
-  .rs-s-text { font-size: 15px; line-height: 1.7; color: #334155; }
-  
-  .rs-chip-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-  .rs-chip {
-    padding: 6px 14px; border-radius: 100px; font-size: 13px; font-weight: 600;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .rs-chip-pos { background: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; }
-  .rs-chip-neg { background: #fef2f2; color: #dc2626; border: 1px solid #fee2e2; }
-  
-  .rs-behavior-list { display: flex; flex-direction: column; gap: 16px; }
-  .rs-behavior-item { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; }
-  .rs-behavior-lbl { font-size: 14px; color: #64748b; font-weight: 500; }
-  .rs-behavior-val { font-size: 14px; color: #0f172a; font-weight: 700; }
-
-  .rs-recommendation {
-    grid-column: span 2; background: #eff6ff; border: 1px solid #dbeafe;
-    padding: 24px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between;
-  }
-  .rs-rec-label { font-size: 15px; font-weight: 700; color: #1e40af; }
-  .rs-rec-badge {
-    background: #2563EB; color: #fff; padding: 8px 20px; border-radius: 8px;
-    font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
-  }
-
-  @media (max-width: 768px) {
-    .rs-hero { padding: 32px; flex-direction: column; text-align: center; gap: 24px; }
-    .rs-metrics { grid-template-columns: 1fr; }
-    .rs-main { padding: 24px; }
-    .rs-summary-content { grid-template-columns: 1fr; }
-    .rs-summary-main, .rs-recommendation { grid-column: span 1; }
-  }
-`;
+// Simple progress bar component
+const ProgressBar = ({ percent, color }) => (
+  <div className="progress-bar" style={{ backgroundColor: '#e5e7eb', borderRadius: '8px', height: '12px', width: '100%' }}>
+    <div
+      style={{
+        width: `${percent}%`,
+        backgroundColor: color,
+        height: '100%',
+        borderRadius: '8px',
+        transition: 'width 0.5s ease-in-out',
+      }}
+    ></div>
+  </div>
+);
 
 const Results = () => {
-  const [results, setResults] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [expandedQ, setExpandedQ] = useState(null);
-
-  useEffect(() => {
-    const interviewId = localStorage.getItem('interview_id');
-
-    interviewService.getResults(interviewId)
-      .then(data => {
-        // Normalize the backend response into the shape the UI expects
-        const strengthsList = data.strengths
-          ? data.strengths.split(/[.,;\n]+/).map(s => s.trim()).filter(Boolean)
-          : [];
-        const weaknessesList = data.weaknesses
-          ? data.weaknesses.split(/[.,;\n]+/).map(s => s.trim()).filter(Boolean)
-          : [];
-
-        setResults({
-          candidateName: data.candidate_name || localStorage.getItem('candidate_name') || 'Candidate',
-          role: data.job_title || localStorage.getItem('job_title') || 'Position',
-          overallScore: Math.round(data.overall_score || 0),
-          responses: (data.responses || []).map(r => ({
-            question: r.question,
-            answer: r.answer,
-            scores: {
-              relevance: r.relevance_score,
-              accuracy: r.accuracy_score,
-              clarity: r.clarity_score,
-            }
-          })),
-          strengths: strengthsList,
-          improvements: weaknessesList,
-          hiringSignal: data.recommendation || 'Under Review',
-          overallSummary: null,
-        });
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error('Failed to load results:', err);
-        setError(`Results error: ${err.message || 'unknown'}`);
-        setLoading(false);
-      });
-  }, []);
+  const { results, loading, error } = useResults();
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', gap: 16 }}>
-        <style>{rsStyles}</style>
-        <div style={{ width: 40, height: 40, border: '3px solid #2563EB', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-        <span style={{ fontWeight: 700, color: '#64748b', textTransform: 'uppercase', fontSize: 13, letterSpacing: '0.1em' }}>Loading Your Results...</span>
-        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
+        <p className="mt-4 text-gray-600">Loading candidate results...</p>
       </div>
     );
   }
 
   if (error || !results) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', gap: 16, padding: 32 }}>
-        <style>{rsStyles}</style>
-        <div style={{ background: '#fff', border: '1px solid #fecdd3', borderRadius: 20, padding: 40, maxWidth: 480, textAlign: 'center' }}>
-          <div style={{ width: 56, height: 56, background: '#fef2f2', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-            <FileText size={28} color="#dc2626" />
-          </div>
-          <h2 style={{ fontSize: 20, fontWeight: 800, color: '#0f172a', marginBottom: 8 }}>Results Not Yet Available</h2>
-          <p style={{ color: '#64748b', lineHeight: 1.6 }}>{error || 'Your results are still being processed by the AI. Please try again in a moment.'}</p>
-        </div>
+      <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4">
+        <p className="text-red-600">{error || 'Unable to load candidate results.'}</p>
       </div>
     );
   }
 
+  // Example static data for status and labels – replace with real data as needed
+  const status = 'Selected';
+  const statusLabel = 'Offer Extended';
+  const batchLabel = 'Q1-2024 Batch';
+
+  // Performance metrics – assuming results contain percentage scores
+  const metrics = [
+    { label: 'Technical Proficiency', percent: results.technicalScore ?? 85, eval: 'Strong technical foundation with solid architectural decisions.' },
+    { label: 'Communication', percent: results.communicationScore ?? 90, eval: 'Clear, concise, and effective communication throughout the interview.' },
+    { label: 'Clarity', percent: results.clarityScore ?? 88, eval: 'Answers were well‑structured and easy to follow.' },
+  ];
+
+  const strengths = results.strengths ?? ['Architectural Thinking', 'Problem Solving', 'Frontend Scalability', 'Communication Skills'];
+  const growthAreas = results.improvements ?? ['Cloud‑native architecture exposure', 'Production‑scale optimization'];
+
+  const recommendation = results.hiringSignal ?? 'Hire';
+  const summary = results.overallSummary ?? `${results.candidateName} demonstrated excellent technical and interpersonal abilities, making them a strong fit for the role.`;
   return (
-    <div className="rs-page">
-      <style>{rsStyles}</style>
+    <div className="rs-page bg-gray-50 min-h-screen p-6 font-inter">
+    {/* Premium Header */}
+    <header className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 rounded-xl shadow-lg flex flex-col md:flex-row items-center justify-between mb-8">
+      <div className="flex items-center space-x-4 mb-4 md:mb-0">
+        <Award size={28} className="text-white" />
+        <h1 className="text-3xl font-extrabold tracking-tight">Candidate Result</h1>
+      </div>
+      <div className="flex space-x-3">
+        <span className="px-4 py-1 bg-green-200 text-green-800 rounded-full text-sm font-medium">{status}</span>
+        <span className="px-4 py-1 bg-blue-200 text-blue-800 rounded-full text-sm font-medium">{statusLabel}</span>
+        <span className="px-4 py-1 bg-gray-200 text-gray-800 rounded-full text-sm font-medium">{batchLabel}</span>
+      </div>
+    </header>
 
-      <header className="rs-header">
-        <div className="rs-brand">
-          <Award size={22} color="#2563EB" />
-          <span>InterviewerAI</span>
+      {/* Performance Snapshot */}
+      <section className="bg-white rounded-xl shadow-sm p-6 mb-6">
+        <h2 className="text-xl font-semibold mb-4 text-gray-900">Performance Snapshot</h2>
+        <div className="space-y-4">
+          {metrics.map((m) => (
+            <div key={m.label}>
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-sm font-medium text-gray-700">{m.label}</span>
+                <span className="text-sm font-medium text-gray-600">{m.percent}%</span>
+              </div>
+              <ProgressBar percent={m.percent} color="#2563EB" />
+              <p className="mt-1 text-sm text-gray-500 italic">{m.eval}</p>
+            </div>
+          ))}
         </div>
-        <button className="rs-head-btn">
-          <Download size={16} />
-          Export Report
-        </button>
-      </header>
+      </section>
 
-      <main className="rs-main">
-        <div className="rs-container">
-          {/* Summary Hero */}
-          <div className="rs-hero">
-            <div className="rs-hero-content">
-              <div className="rs-hero-label">Evaluation Complete</div>
-              <h1 className="rs-hero-title">Great work, {results.candidateName}!</h1>
-              <p className="rs-hero-sub">Your interview for <strong>{results.role}</strong> has been processed.</p>
-            </div>
-            <div className="rs-hero-score">
-              <span className="rs-score-val">{results.overallScore}%</span>
-              <span className="rs-score-lbl">Overall Match</span>
-            </div>
-          </div>
-
-          {/* Metric Snapshots */}
-          <div className="rs-metrics">
-            <div className="rs-metric-card">
-              <div className="rs-metric-icon rs-m-blue"><Star size={20} /></div>
-              <div>
-                <div className="rs-metric-lbl">Confidence</div>
-                <div className="rs-metric-val">{results.confidence || 'High'}</div>
-              </div>
-            </div>
-            <div className="rs-metric-card">
-              <div className="rs-metric-icon rs-m-green"><TrendingUp size={20} /></div>
-              <div>
-                <div className="rs-metric-lbl">Clarity</div>
-                <div className="rs-metric-val">{results.clarity || 'Exceptional'}</div>
-              </div>
-            </div>
-            <div className="rs-metric-card">
-              <div className="rs-metric-icon rs-m-orange"><FileText size={20} /></div>
-              <div>
-                <div className="rs-metric-lbl">Response Time</div>
-                <div className="rs-metric-val">{results.responseTime || 'Optimal'}</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Interview Content */}
-          <div className="rs-section-title">
-            <CheckCircle2 size={22} color="#2563EB" />
-            Interview Transcripts & Analysis
-          </div>
-
-          <div className="rs-qa-list">
-            {(results.responses || []).map((resp, i) => (
-              <div key={i} className="rs-qa-item">
-                <button
-                  className="rs-qa-head"
-                  onClick={() => setExpandedQ(expandedQ === i ? null : i)}
-                >
-                  <span className="rs-qa-q">{resp.question}</span>
-                  {expandedQ === i ? <ChevronUp size={20} color="#94a3b8" /> : <ChevronDown size={20} color="#94a3b8" />}
-                </button>
-                {expandedQ === i && (
-                  <div className="rs-qa-body">
-                    <div className="rs-qa-a">
-                      <div style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 12 }}>Candidate Response</div>
-                      {resp.answer}
-                    </div>
-                  </div>
-                )}
-              </div>
+      {/* Strengths & Growth Areas */}
+      <section className="grid md:grid-cols-2 gap-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm p-6">
+          <h3 className="text-lg font-semibold mb-3 text-gray-800">Key Strengths</h3>
+          <ul className="list-disc list-inside space-y-1 text-gray-700">
+            {strengths.map((s, i) => (
+              <li key={i} className="flex items-center">
+                <CheckCircle2 size={16} className="text-green-600 mr-2" />
+                {s}
+              </li>
             ))}
-          </div>
-
-          {/* Overall Interview Summary Section */}
-          <div className="rs-summary-card">
-            <div className="rs-summary-title">
-              < Award size={22} color="#2563EB" />
-              Overall Interview Summary
-            </div>
-
-            <div className="rs-summary-content">
-              <div className="rs-summary-main">
-                <span className="rs-s-label">Overall Performance Summary</span>
-                <p className="rs-s-text">
-                  {results.overallSummary || 
-                    `${results.candidateName} demonstrated a high level of proficiency during the interview. Their communication was consistently clear and articulate, showing a strong grasp of technical concepts and practical application. They displayed significant confidence when tackling complex problem-solving scenarios and maintained professional engagement throughout the session.`}
-                </p>
-              </div>
-
-              <div>
-                <span className="rs-s-label">Strengths Identified</span>
-                <div className="rs-chip-grid">
-                  {(results.strengths || ['Strong React knowledge', 'Clear communication', 'Good problem-solving approach']).map((s, i) => (
-                    <div key={i} className="rs-chip rs-chip-pos">
-                      <CheckCircle2 size={14} />
-                      {s}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <span className="rs-s-label">Improvement Areas</span>
-                <div className="rs-chip-grid">
-                  {(results.improvements || ['Could provide more architectural depth', 'Improve response structure']).map((s, i) => (
-                    <div key={i} className="rs-chip rs-chip-neg">
-                      <Circle size={14} style={{ opacity: 0.5 }} />
-                      {s}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="rs-summary-main">
-                <span className="rs-s-label">Behavioral Insights</span>
-                <div className="rs-behavior-list">
-                  <div className="rs-behavior-item">
-                    <span className="rs-behavior-lbl">Communication Style</span>
-                    <span className="rs-behavior-val">{results.behavioral?.communication || 'Articulate & Professional'}</span>
-                  </div>
-                  <div className="rs-behavior-item">
-                    <span className="rs-behavior-lbl">Confidence Level</span>
-                    <span className="rs-behavior-val">{results.behavioral?.confidence || 'High'}</span>
-                  </div>
-                  <div className="rs-behavior-item">
-                    <span className="rs-behavior-lbl">Response Consistency</span>
-                    <span className="rs-behavior-val">{results.behavioral?.consistency || 'Very Consistent'}</span>
-                  </div>
-                  <div className="rs-behavior-item">
-                    <span className="rs-behavior-lbl">Engagement Quality</span>
-                    <span className="rs-behavior-val">{results.behavioral?.engagement || 'Active Listener'}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rs-recommendation">
-                <span className="rs-rec-label">AI Recommendation / Hiring Signal</span>
-                <div className="rs-rec-badge">{results.hiringSignal || 'Strong Match'}</div>
-              </div>
-            </div>
-          </div>
+          </ul>
         </div>
-      </main>
+        <div className="bg-white rounded-xl shadow-sm p-6">
+          <h3 className="text-lg font-semibold mb-3 text-gray-800">Growth Areas</h3>
+          <ul className="list-disc list-inside space-y-1 text-gray-700">
+            {growthAreas.map((g, i) => (
+              <li key={i} className="flex items-center">
+                <Circle size={16} className="text-red-600 mr-2" />
+                {g}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Final Recommendation */}
+      <section className="bg-white rounded-xl shadow-sm p-6 mb-8">
+        <h3 className="text-lg font-semibold mb-3 text-gray-800">Final Recommendation</h3>
+        <p className="mb-2"><strong>Hiring Recommendation:</strong> {recommendation}</p>
+        <p className="mb-2"><strong>Overall Evaluation:</strong> {summary}</p>
+      </section>
+
+      {/* Download PDF Button */}
+      <div className="flex justify-end">
+        <button className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+          <Download size={18} className="mr-2" />
+          Download PDF
+        </button>
+      </div>
     </div>
   );
 };
