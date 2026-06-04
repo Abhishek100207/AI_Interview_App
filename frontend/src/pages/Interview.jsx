@@ -6,8 +6,7 @@ import {
 } from 'lucide-react';
 import VoiceInit from '../components/VoiceInit';
 import useVoiceStream from '../hooks/useVoiceStream';
-import * as cocoSsd from '@tensorflow-models/coco-ssd';
-import '@tensorflow/tfjs';
+import ObjectDetectionWorker from '../workers/objectDetectionWorker?worker';
 
 const ActiveInterview = () => {
   const navigate = useNavigate();
@@ -45,7 +44,8 @@ const ActiveInterview = () => {
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
   const [warningMessage, setWarningMessage] = useState(null);
   const [terminationMessage, setTerminationMessage] = useState(null);
-  const [model, setModel] = useState(null);
+  const [workerReady, setWorkerReady] = useState(false);
+  const workerRef = useRef(null);
 
   const videoRef = useRef(null);
   const dragRef = useRef({ isDragging: false, startX: 0, startY: 0, initX: 0, initY: 0 });
@@ -212,79 +212,85 @@ const ActiveInterview = () => {
     return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
   }, [isComplete, terminationMessage, navigate, tabSwitchCount]);
 
+  // Initialize Web Worker for Object Detection
   useEffect(() => {
-    // Disabled object detection completely to prevent main thread freezing
-    // const timer = setTimeout(() => {
-    //   cocoSsd.load().then(loadedModel => {
-    //     setModel(loadedModel);
-    //   }).catch(err => console.error("Failed to load COCO-SSD model", err));
-    // }, 2000);
-    // return () => clearTimeout(timer);
+    workerRef.current = new ObjectDetectionWorker();
+    
+    workerRef.current.onmessage = (e) => {
+      if (e.data.type === 'ready') {
+        setWorkerReady(true);
+      }
+    };
+
+    workerRef.current.postMessage({ type: 'init' });
+
+    return () => {
+      if (workerRef.current) {
+        workerRef.current.terminate();
+      }
+    };
   }, []);
 
-  // Object Detection Loop (Disabled to prevent freezing)
+  // Object Detection Loop using Web Worker
   useEffect(() => {
-    /*
-    let animationId;
-    let lastDetectionTime = 0;
-    // Debounce alerts so we don't spam the UI
+    let intervalId;
     let lastAlertTime = 0;
 
     const detectFrame = async () => {
-      if (!model || !videoRef.current || videoRef.current.readyState !== 4 || isComplete || terminationMessage) {
-        animationId = requestAnimationFrame(detectFrame);
+      if (!workerReady || !workerRef.current || !videoRef.current || videoRef.current.readyState !== 4 || isComplete || terminationMessage) {
         return;
       }
 
-      const now = Date.now();
-      if (now - lastDetectionTime > 1500) { // Check every 1.5 seconds
-        lastDetectionTime = now;
-        try {
-          const predictions = await model.detect(videoRef.current);
-          let phones = 0;
-          let people = 0;
-          
-          predictions.forEach(p => {
-            if (p.class === 'cell phone') phones++;
-            if (p.class === 'person') people++;
-          });
-
-          if (phones > 0 || people > 1) {
-            const timeSinceAlert = now - lastAlertTime;
-            if (timeSinceAlert > 10000) { // Only alert once every 10 seconds max
-              lastAlertTime = now;
-              const canvas = document.createElement('canvas');
-              canvas.width = videoRef.current.videoWidth;
-              canvas.height = videoRef.current.videoHeight;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-              
-              canvas.toBlob(blob => {
-                if (blob) {
-                  const violationType = phones > 0 ? "Tech Object Detected (Cell Phone)" : "Multiple People Detected";
-                  reportAnomaly(violationType, 'high', false, blob);
-                  setWarningMessage({
-                    title: `Warning: ${violationType}`,
-                    message: "Please maintain a clean environment. This incident has been recorded."
-                  });
-                }
-              }, 'image/png');
+      try {
+        // Use createImageBitmap which is extremely fast and efficient to transfer to workers
+        const bitmap = await createImageBitmap(videoRef.current);
+        
+        // Define a one-time message handler for this specific frame's results
+        const handleMessage = (e) => {
+          if (e.data.type === 'predictions') {
+            const { phones, people } = e.data;
+            if (phones > 0 || people > 1) {
+              const now = Date.now();
+              if (now - lastAlertTime > 10000) { // Only alert once every 10 seconds max
+                lastAlertTime = now;
+                const canvas = document.createElement('canvas');
+                canvas.width = videoRef.current.videoWidth;
+                canvas.height = videoRef.current.videoHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+                
+                canvas.toBlob(blob => {
+                  if (blob) {
+                    const violationType = phones > 0 ? "Tech Object Detected (Cell Phone)" : "Multiple People Detected";
+                    reportAnomaly(violationType, 'high', false, blob);
+                    setWarningMessage({
+                      title: `Warning: ${violationType}`,
+                      message: "Please maintain a clean environment. This incident has been recorded."
+                    });
+                  }
+                }, 'image/png');
+              }
             }
           }
-        } catch (err) {
-          console.error("Detection error:", err);
-        }
+          workerRef.current.removeEventListener('message', handleMessage);
+        };
+        
+        workerRef.current.addEventListener('message', handleMessage);
+        
+        // Transfer the bitmap to the worker (zero-copy transfer)
+        workerRef.current.postMessage({ type: 'detect', image: bitmap }, [bitmap]);
+      } catch (err) {
+        console.error("Frame capture error:", err);
       }
-      animationId = requestAnimationFrame(detectFrame);
     };
 
-    if (model) {
-      detectFrame();
+    if (workerReady) {
+      // Run detection every 1.5 seconds instead of every frame to save battery/resources
+      intervalId = setInterval(detectFrame, 1500);
     }
 
-    return () => cancelAnimationFrame(animationId);
-    */
-  }, [model, isComplete, terminationMessage]);
+    return () => clearInterval(intervalId);
+  }, [workerReady, isComplete, terminationMessage]);
 
   const progress = questions.length ? Math.round(((currentIndex + 1) / questions.length) * 100) : 0;
 

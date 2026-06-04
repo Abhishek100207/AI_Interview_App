@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 
-const SILENCE_TIMEOUT_MS = 10000;
+const SILENCE_TIMEOUT_MS = 5000;
 
 export default function useVoiceStream({ onSilenceDetected } = {}) {
   const [isListening, setIsListening] = useState(false);
