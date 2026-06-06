@@ -20,6 +20,14 @@ class SupabaseService:
         if not self.url or not self.key:
             raise ValueError("SUPABASE_URL and SUPABASE_KEY must be set in Django settings")
         
+        # Check if dummy settings are used for local development mocking
+        self.is_dummy = "dummy" in self.url or "dummy" in self.key
+        
+        if self.is_dummy:
+            print("WARNING: Supabase URL/Key is configured with a dummy value. Bypassing client initialization and using mock/fallback mode.")
+            self.client = None
+            return
+
         if SUPABASE_AVAILABLE:
             try:
                 self.client: Client = create_client(self.url, self.key)
@@ -35,6 +43,10 @@ class SupabaseService:
         Uploads a file object to Supabase Storage.
         Returns the public URL of the uploaded file.
         """
+        if self.is_dummy:
+            print("DEBUG: Bypassing Supabase upload (dummy/mock fallback mode active).")
+            return f"https://dummy.supabase.co/storage/v1/object/public/{bucket_name}/{remote_path}"
+
         if not self.client:
             raise ValueError("Supabase client is not initialized.")
 
@@ -69,6 +81,10 @@ class SupabaseService:
         Saves screening metadata to the 'screenings' table.
         Expected keys: candidate_name, candidate_email, recruiter_id, jd_url, resume_url
         """
+        if self.is_dummy:
+            print("DEBUG: Bypassing Supabase DB insert (dummy/mock fallback mode active).")
+            return {"id": "dummy-id", **data}
+
         if not self.client:
             raise ValueError("Supabase client is not initialized.")
 
@@ -85,6 +101,10 @@ class SupabaseService:
         Returns the public URL of the uploaded file.
         """
         import json, io
+        if self.is_dummy:
+            print("DEBUG: Bypassing Supabase report upload (dummy/mock fallback mode active).")
+            return f"https://dummy.supabase.co/storage/v1/object/public/{bucket_name}/{remote_path}"
+
         if not self.client:
             raise ValueError("Supabase client is not initialized.")
 
@@ -110,6 +130,10 @@ class SupabaseService:
         """
         Updates the screenings table row matching candidate_email with the report_url.
         """
+        if self.is_dummy:
+            print("DEBUG: Bypassing Supabase DB update (dummy/mock fallback mode active).")
+            return
+
         if not self.client:
             raise ValueError("Supabase client is not initialized.")
 

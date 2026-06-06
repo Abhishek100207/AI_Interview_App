@@ -11,6 +11,43 @@ import CandidateDeepView from '@/components/candidates/CandidateDeepView';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
 
+const getWorkflowBadge = (status) => {
+  if (!status) return null;
+  const lowerStatus = status.toLowerCase();
+  
+  if (lowerStatus === 'shortlisted' || lowerStatus === 'hired') {
+    return {
+      label: 'Hired',
+      color: 'text-emerald-700 bg-emerald-50 border border-emerald-200'
+    };
+  }
+  if (lowerStatus === 'selected') {
+    return {
+      label: 'Selected',
+      color: 'text-emerald-700 bg-emerald-50 border border-emerald-200'
+    };
+  }
+  if (lowerStatus === 'rejected') {
+    return {
+      label: 'Rejected',
+      color: 'text-red-700 bg-red-50 border border-red-200'
+    };
+  }
+  if (lowerStatus === 'interview pending' || lowerStatus === 'interview scheduled' || lowerStatus === 'scheduled') {
+    return {
+      label: 'Interview Scheduled',
+      color: 'text-blue-700 bg-blue-50 border border-blue-200'
+    };
+  }
+  if (lowerStatus === 'interview completed' || lowerStatus === 'interview in progress' || lowerStatus === 'completed' || lowerStatus === 'in_progress' || lowerStatus === 'under review' || lowerStatus === 'under_review') {
+    return {
+      label: 'Under Review',
+      color: 'text-orange-700 bg-orange-50 border border-orange-200'
+    };
+  }
+  return null;
+};
+
 export default function Jobs() {
   const [activeTab, setActiveTab] = useState('pipeline'); // 'screen' or 'pipeline'
   const [jdFile, setJdFile] = useState(null);
@@ -689,12 +726,22 @@ export default function Jobs() {
                           <p className="text-xs text-gray-500 mt-0.5 truncate">{cand.email}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0 self-start">
+                      <div className="flex items-center gap-2.5 shrink-0 self-start">
                         <div className="flex flex-col items-end">
-                          <span className="text-[10px] sm:text-xs font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-                            {cand.ats_score || cand.score}% Match
-                          </span>
-                          <span className="text-[9px] sm:text-[10px] text-gray-400 mt-1">{cand.screened_at || 'Just Now'}</span>
+                          {!getWorkflowBadge(cand.status) ? (
+                            <>
+                              <span className="text-[10px] sm:text-xs font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full mb-1">
+                                {cand.ats_score || cand.score}% Match
+                              </span>
+                              <span className="text-[9px] sm:text-[10px] text-gray-400">
+                                {cand.screened_at || 'Just Now'}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-[10px] sm:text-xs text-gray-400 font-medium">
+                              {cand.screened_at || 'Just Now'}
+                            </span>
+                          )}
                         </div>
                         <button
                           onClick={(e) => {

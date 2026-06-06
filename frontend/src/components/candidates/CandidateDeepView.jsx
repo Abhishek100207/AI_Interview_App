@@ -88,41 +88,69 @@ export default function CandidateDeepView({
   const experience = candidate.experience || [];
   const education = candidate.education || [];
 
-  const statusOptions = [
-    {
-      label: "Suitable",
-      value: "Suitable",
-      color: "bg-emerald-50 text-emerald-700 border-emerald-100",
-      icon: "check_circle",
-    },
-    {
+  const getModalStatus = (statusStr) => {
+    if (!statusStr) {
+      return {
+        label: "Awaiting Review",
+        color: "bg-blue-50 text-blue-700 border-blue-100",
+        icon: "visibility"
+      };
+    }
+    const s = statusStr.toLowerCase();
+    if (s === 'shortlisted' || s === 'hired' || s === 'selected') {
+      return {
+        label: "Hired",
+        color: "bg-emerald-50 text-emerald-700 border-emerald-100",
+        icon: "check_circle"
+      };
+    }
+    if (s === 'rejected' || s === 'not suitable') {
+      return {
+        label: "Rejected",
+        color: "bg-red-50 text-red-700 border-red-100",
+        icon: "cancel"
+      };
+    }
+    if (s === 'interview completed' || s === 'completed') {
+      return {
+        label: "Completed",
+        color: "bg-orange-50 text-orange-700 border-orange-100",
+        icon: "check_circle"
+      };
+    }
+    if (s === 'interview pending' || s === 'interview scheduled' || s === 'scheduled') {
+      return {
+        label: "Interview Scheduled",
+        color: "bg-purple-50 text-purple-700 border-purple-100",
+        icon: "schedule"
+      };
+    }
+    if (s === 'interview in progress' || s === 'in progress') {
+      return {
+        label: "In Progress",
+        color: "bg-amber-50 text-amber-700 border-amber-100",
+        icon: "trending_flat"
+      };
+    }
+    return {
       label: "Awaiting Review",
-      value: "Awaiting Review",
       color: "bg-blue-50 text-blue-700 border-blue-100",
-      icon: "visibility",
-    },
-    {
-      label: "Shortlisted",
-      value: "Shortlisted",
-      color: "bg-amber-50 text-amber-700 border-amber-100",
-      icon: "star",
-    },
-    {
-      label: "Interview Pending",
-      value: "Interview Pending",
-      color: "bg-purple-50 text-purple-700 border-purple-100",
-      icon: "schedule",
-    },
-    {
-      label: "Not Suitable",
-      value: "Not Suitable",
-      color: "bg-red-50 text-red-700 border-red-100",
-      icon: "cancel",
-    },
-  ];
+      icon: "visibility"
+    };
+  };
 
-  const currentStatus =
-    statusOptions.find((opt) => opt.value === status) || statusOptions[1];
+  const currentStatus = getModalStatus(candidate?.status);
+
+  const getFormattedDate = (dateVal) => {
+    if (!dateVal) return null;
+    try {
+      const d = new Date(dateVal);
+      if (isNaN(d.getTime())) return dateVal;
+      return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch {
+      return dateVal;
+    }
+  };
 
   const explanation = candidate.jd_match_explanation || "No explanation provided.";
   const isLongExplanation = explanation.length > 250;
@@ -172,7 +200,11 @@ export default function CandidateDeepView({
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border inline-flex items-center gap-1.5 shrink-0 ${currentStatus.color}`}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
-                    {currentStatus.label}
+                    {(['Hired', 'Rejected', 'Completed'].includes(currentStatus.label) && (candidate.hired_at || candidate.updated_at || candidate.screened_at)) ? (
+                      `${currentStatus.label} on ${getFormattedDate(candidate.hired_at || candidate.updated_at || candidate.screened_at)}`
+                    ) : (
+                      currentStatus.label
+                    )}
                   </span>
                 </div>
 
@@ -255,43 +287,45 @@ export default function CandidateDeepView({
             </div>
 
             {/* Center Side: Match Score */}
-            <div className="flex flex-col items-center justify-center gap-2 py-4 lg:py-0 border-y lg:border-y-0 lg:border-x border-dashed lg:border-solid border-gray-100 lg:mx-6 lg:px-8 shrink-0 w-full lg:w-auto">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">
-                JD Match Score
-              </span>
-              <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
-                <svg className="w-full h-full transform -rotate-90">
-                  <circle
-                    cx="48"
-                    cy="48"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="8"
-                    fill="transparent"
-                    className="text-gray-100"
-                  />
-                  <circle
-                    cx="48"
-                    cy="48"
-                    r="40"
-                    stroke="currentColor"
-                    strokeWidth="8"
-                    fill="transparent"
-                    strokeDasharray={`${2 * Math.PI * 40}`}
-                    strokeDashoffset={`${2 * Math.PI * 40 * (1 - ats_score / 100)}`}
-                    className="text-emerald-500 transition-all duration-1000 ease-out"
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-2xl font-bold text-gray-900">
-                    {ats_score}%
-                  </span>
-                  <span className="text-[10px] font-bold text-emerald-500 uppercase">
-                    High Match
-                  </span>
+            {!(currentStatus.label === 'Hired' || currentStatus.label === 'Rejected') && (
+              <div className="flex flex-col items-center justify-center gap-2 py-4 lg:py-0 border-y lg:border-y-0 lg:border-x border-dashed lg:border-solid border-gray-100 lg:mx-6 lg:px-8 shrink-0 w-full lg:w-auto">
+                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">
+                  JD Match Score
+                </span>
+                <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
+                  <svg className="w-full h-full transform -rotate-90">
+                    <circle
+                      cx="48"
+                      cy="48"
+                      r="40"
+                      stroke="currentColor"
+                      strokeWidth="8"
+                      fill="transparent"
+                      className="text-gray-100"
+                    />
+                    <circle
+                      cx="48"
+                      cy="48"
+                      r="40"
+                      stroke="currentColor"
+                      strokeWidth="8"
+                      fill="transparent"
+                      strokeDasharray={`${2 * Math.PI * 40}`}
+                      strokeDashoffset={`${2 * Math.PI * 40 * (1 - ats_score / 100)}`}
+                      className="text-emerald-500 transition-all duration-1000 ease-out"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-2xl font-bold text-gray-900">
+                      {ats_score}%
+                    </span>
+                    <span className="text-[10px] font-bold text-emerald-500 uppercase">
+                      High Match
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Right Side: Action Buttons */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2 w-full lg:w-64 xl:w-80 shrink-0">
@@ -319,32 +353,34 @@ export default function CandidateDeepView({
                   Copy Session Link
                 </Button>
               )}
-              <Button
-                onClick={onSchedule}
-                disabled={scheduled || isScheduling}
-                className={`w-full font-bold h-9 rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all px-3 text-xs ${
-                  scheduled 
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-50 shadow-none' 
-                    : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-100'
-                }`}
-              >
-                {isScheduling ? (
-                  <>
-                    <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-                    Sending Invite...
-                  </>
-                ) : scheduled ? (
-                  <>
-                    <span className="material-symbols-outlined text-[18px]">check_circle</span>
-                    Invite Sent
-                  </>
-                ) : (
-                  <>
-                    <span className="material-symbols-outlined text-[18px]">calendar_today</span>
-                    Schedule Interview
-                  </>
-                )}
-              </Button>
+              {!(currentStatus.label === 'Hired' || currentStatus.label === 'Rejected') && (
+                <Button
+                  onClick={onSchedule}
+                  disabled={scheduled || isScheduling}
+                  className={`w-full font-bold h-9 rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all px-3 text-xs ${
+                    scheduled 
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-50 shadow-none' 
+                      : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-100'
+                  }`}
+                >
+                  {isScheduling ? (
+                    <>
+                      <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                      Sending Invite...
+                    </>
+                  ) : scheduled ? (
+                    <>
+                      <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                      Invite Sent
+                    </>
+                  ) : (
+                    <>
+                      <span className="material-symbols-outlined text-[18px]">calendar_today</span>
+                      Schedule Interview
+                    </>
+                  )}
+                </Button>
+              )}
               <Button
                 variant="outline"
                 onClick={() => window.open(resume_url, "_blank")}
@@ -355,16 +391,18 @@ export default function CandidateDeepView({
                 </span>
                 Download Resume
               </Button>
-              <Button
-                variant="outline"
-                onClick={onReject}
-                className="w-full border-red-100 text-red-600 font-bold h-9 rounded-xl hover:bg-red-50 flex items-center justify-center gap-2 px-3 text-xs sm:col-span-2 lg:col-span-1 xl:col-span-2"
-              >
-                <span className="material-symbols-outlined text-[18px]">
-                  person_remove
-                </span>
-                Reject Candidate
-              </Button>
+              {!(currentStatus.label === 'Hired' || currentStatus.label === 'Rejected') && (
+                <Button
+                  variant="outline"
+                  onClick={onReject}
+                  className="w-full border-red-100 text-red-600 font-bold h-9 rounded-xl hover:bg-red-50 flex items-center justify-center gap-2 px-3 text-xs sm:col-span-2 lg:col-span-1 xl:col-span-2"
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    person_remove
+                  </span>
+                  Reject Candidate
+                </Button>
+              )}
             </div>
           </div>
 

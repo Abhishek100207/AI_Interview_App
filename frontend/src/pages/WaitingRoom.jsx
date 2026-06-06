@@ -85,55 +85,23 @@ const WaitingRoom = () => {
       </header>
 
       <main className="flex-1 flex justify-center p-4 sm:p-6 lg:p-12 overflow-y-auto">
-        <div className="w-full max-w-[1200px] grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6 lg:gap-10 items-start">
-          {/* Left: Video Card */}
-          <div className="bg-white rounded-2xl sm:rounded-[24px] border border-slate-200/60 overflow-hidden shadow-xl shadow-slate-200/40">
-            <div className="relative bg-slate-950 aspect-[16/10] w-full overflow-hidden">
-              <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover" />
-              <div className="absolute top-4 left-4 z-20">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/60 backdrop-blur-md border border-white/10 text-[10px] font-bold text-white uppercase tracking-wider">
-                  <Wifi size={14} />
-                  Stable Connection
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          {/* Right: Info Panels */}
-          <div className="flex flex-col gap-5 w-full">
-            <div className="bg-white rounded-2xl sm:rounded-[20px] border border-slate-200/60 p-6 sm:p-8 shadow-sm">
-              <div className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 sm:mb-3">
-                {ready ? 'Admission Active' : 'Interview Starts In'}
-              </div>
-              {ready ? (
-                <div className="text-2xl sm:text-4xl font-black text-green-600 tracking-tight leading-none">Ready to join</div>
-              ) : (
-                <>
-                  <div className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-none">{fmtTime(countdown)}</div>
-                  <div className="text-xs sm:text-sm font-medium text-slate-500 mt-2">Please stay on this page to be admitted</div>
-                </>
-              )}
-            </div>
-
-            <div className="bg-white rounded-2xl sm:rounded-[20px] border border-slate-200/60 p-6 sm:p-8 shadow-sm">
-              <div className="text-lg sm:text-xl font-extrabold text-slate-900 mb-1.5">{jobTitle}</div>
-              <div className="text-sm font-medium text-slate-500">Talent Acquisition Team</div>
-              <div className="inline-flex items-center gap-2 mt-4 px-3 py-1.5 rounded-lg bg-slate-50 text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wide border border-slate-100">
-                ID: {interviewId} • 90 Minutes
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl sm:rounded-[20px] border border-slate-200/60 p-6 sm:p-8 shadow-sm">
-              <div className="flex items-center gap-4">
-                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center border-2 border-white shadow-sm flex-shrink-0 text-blue-600 font-extrabold text-sm sm:text-base">{displayInitials}</div>
-                <div>
-                  <div className="text-sm sm:text-base font-extrabold text-slate-900">{recruiterName}</div>
-                  <div className="text-xs sm:text-sm font-medium text-slate-500">Interviewer</div>
+        <div className="w-full max-w-[1200px] grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6 md:gap-5 lg:gap-8 items-start">
+          {/* Left Column: Camera Preview & Protocols */}
+          <div className="flex flex-col gap-6 md:gap-5 lg:gap-8 w-full">
+            {/* Camera Preview Card */}
+            <div className="bg-white rounded-2xl sm:rounded-[24px] border border-slate-200/60 overflow-hidden shadow-xl shadow-slate-200/40">
+              <div className="relative bg-slate-950 aspect-[16/10] w-full overflow-hidden">
+                <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover" />
+                <div className="absolute top-4 left-4 z-20">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/60 backdrop-blur-md border border-white/10 text-[10px] font-bold text-white uppercase tracking-wider">
+                    <Wifi size={14} />
+                    Stable Connection
+                  </div>
                 </div>
               </div>
             </div>
 
+            {/* Mandatory Interview Protocols Card */}
             <div className="bg-amber-50 rounded-2xl sm:rounded-[20px] border border-amber-200/60 p-5 sm:p-6 shadow-sm">
               <div className="flex items-center gap-2 mb-3 text-amber-700">
                 <AlertTriangle size={18} className="stroke-[2.5px]" />
@@ -162,8 +130,47 @@ const WaitingRoom = () => {
                 </li>
               </ul>
             </div>
+          </div>
 
-            <div className="mt-2">
+          {/* Right Column: Admission status, Job Details, Recruiter, Actions */}
+          <div className="flex flex-col gap-6 md:gap-5 lg:gap-8 w-full">
+            {/* Admission Status */}
+            <div className="bg-white rounded-2xl sm:rounded-[20px] border border-slate-200/60 p-6 sm:p-8 shadow-sm">
+              <div className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 sm:mb-3">
+                {ready ? 'Admission Active' : 'Interview Starts In'}
+              </div>
+              {ready ? (
+                <div className="text-2xl sm:text-4xl font-black text-green-600 tracking-tight leading-none">Ready to join</div>
+              ) : (
+                <>
+                  <div className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-none">{fmtTime(countdown)}</div>
+                  <div className="text-xs sm:text-sm font-medium text-slate-500 mt-2">Please stay on this page to be admitted</div>
+                </>
+              )}
+            </div>
+
+            {/* Job Details */}
+            <div className="bg-white rounded-2xl sm:rounded-[20px] border border-slate-200/60 p-6 sm:p-8 shadow-sm">
+              <div className="text-lg sm:text-xl font-extrabold text-slate-900 mb-1.5">{jobTitle}</div>
+              <div className="text-sm font-medium text-slate-500">Talent Acquisition Team</div>
+              <div className="inline-flex items-center gap-2 mt-4 px-3 py-1.5 rounded-lg bg-slate-50 text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wide border border-slate-100">
+                ID: {interviewId} • 90 Minutes
+              </div>
+            </div>
+
+            {/* Interviewer Information */}
+            <div className="bg-white rounded-2xl sm:rounded-[20px] border border-slate-200/60 p-6 sm:p-8 shadow-sm">
+              <div className="flex items-center gap-4">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center border-2 border-white shadow-sm flex-shrink-0 text-blue-600 font-extrabold text-sm sm:text-base">{displayInitials}</div>
+                <div>
+                  <div className="text-sm sm:text-base font-extrabold text-slate-900">{recruiterName}</div>
+                  <div className="text-xs sm:text-sm font-medium text-slate-500">Interviewer</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Join Action */}
+            <div>
               <button
                 className="w-full h-14 sm:h-15 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl sm:rounded-2xl transition-all duration-300 flex items-center justify-center gap-2 shadow-lg shadow-blue-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none min-h-[44px]"
                 onClick={handleJoin}

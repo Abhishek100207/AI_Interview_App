@@ -95,13 +95,13 @@ export default function Reports() {
       <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
         {/* Desktop Table View */}
         <div className="hidden lg:block overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-left border-collapse table-fixed">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-100">
-                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">Candidate</th>
-                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 text-center">AI Score</th>
-                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">Recommendation</th>
-                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 text-right">Actions</th>
+                <th className="w-[40%] px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">Candidate</th>
+                <th className="w-[15%] px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 text-center">AI Score</th>
+                <th className="w-[25%] px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">Recommendation</th>
+                <th className="w-[20%] px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-gray-400 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
@@ -116,19 +116,19 @@ export default function Reports() {
                 sortedReports.map((report) => {
                   const isRecommended = report.status === 'Recommended' || report.status === 'Hire' || report.status === 'shortlisted' || report.status?.toLowerCase() === 'recommended';
                   return (
-                    <tr key={report.id} className="hover:bg-gray-50/50 transition-colors">
-                      <td className="px-6 py-5">
+                    <tr key={report.id} className="hover:bg-gray-50/60 hover:shadow-[inset_3px_0_0_0_#3b82f6] transition-all duration-150">
+                      <td className="w-[40%] px-6 py-5">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-full bg-gray-100 overflow-hidden border border-gray-100">
                             <img alt={report.name} className="w-full h-full object-cover" src={report.img || defaultAvatar} />
                           </div>
-                          <div>
-                            <div className="text-sm font-semibold text-gray-900">{report.name}</div>
-                            <div className="text-[12px] text-gray-500 mt-0.5">{report.role}</div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-gray-900 truncate">{report.name}</div>
+                            <div className="text-[12px] text-gray-500 mt-0.5 truncate">{report.role}</div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-5">
+                      <td className="w-[15%] px-6 py-5">
                         <div className="flex flex-col items-center">
                           <span className={`text-xl font-bold ${report.score > 80 ? 'text-blue-600' : report.score > 60 ? 'text-gray-900' : 'text-red-500'}`}>
                             {report.score}
@@ -136,8 +136,8 @@ export default function Reports() {
                           <span className="text-[10px] text-gray-400 uppercase font-bold tracking-tight">{report.match}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-5">
-                        <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide border ${
+                      <td className="w-[25%] px-6 py-5">
+                        <span className={`inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide border ${
                           report.status === 'rejected'
                             ? 'bg-red-50 text-red-700 border-red-100'
                             : isRecommended 
@@ -147,7 +147,7 @@ export default function Reports() {
                           {report.status === 'shortlisted' ? 'Hired' : report.status === 'rejected' ? 'Rejected' : report.status}
                         </span>
                       </td>
-                      <td className="px-6 py-5">
+                      <td className="w-[20%] px-6 py-5">
                         <div className="flex items-center justify-end gap-2">
                           <Link 
                             to={`/report/${report.id}`}
