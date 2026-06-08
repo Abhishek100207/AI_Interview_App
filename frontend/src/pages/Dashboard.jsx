@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from 'react';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+import { getApiBaseUrl } from '../config';
+
+const API_BASE = getApiBaseUrl();
 
 export default function Dashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);

@@ -11,9 +11,21 @@ admin.site.register(User)
 admin.site.register(AdminProfile)
 admin.site.register(RecruiterProfile)
 admin.site.register(CandidateProfile)
-admin.site.register(AdminProxy)
-admin.site.register(RecruiterProxy)
-admin.site.register(CandidateProxy)
+class AdminProxyAdmin(admin.ModelAdmin):
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(role='admin')
+
+class RecruiterProxyAdmin(admin.ModelAdmin):
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(role='recruiter')
+
+class CandidateProxyAdmin(admin.ModelAdmin):
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(role='candidate')
+
+admin.site.register(AdminProxy, AdminProxyAdmin)
+admin.site.register(RecruiterProxy, RecruiterProxyAdmin)
+admin.site.register(CandidateProxy, CandidateProxyAdmin)
 admin.site.register(Job)
 admin.site.register(Interview)
 admin.site.register(Response)

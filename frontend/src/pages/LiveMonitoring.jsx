@@ -31,7 +31,9 @@ class ErrorBoundary extends React.Component {
   }
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+import { getApiBaseUrl, getWsBaseUrl } from '../config';
+
+const API_BASE = getApiBaseUrl();
 
 // Empty initial states
 const INITIAL_MESSAGES = [];
@@ -136,9 +138,7 @@ export default function LiveMonitoring() {
     // Connect WebSocket
     try {
       const token = localStorage.getItem('access');
-      const urlObj = new URL(API_BASE);
-      const wsProtocol = urlObj.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${wsProtocol}//${urlObj.host}/ws/interview/${sessionId}/?token=${token}`;
+      const wsUrl = `${getWsBaseUrl()}/ws/interview/${sessionId}/?token=${token}`;
       
       ws = new WebSocket(wsUrl);
 

@@ -189,6 +189,7 @@ def finalize_abandoned(interview_id):
     try:
         from ai_engine.models import Interview
         if cache.get(f"abandon_pending_{interview_id}"):
+            # Re-fetch from database to ensure we have the absolute latest status
             interview = Interview.objects.get(id=interview_id)
             if interview.status == 'in_progress':
                 interview.status = 'malpractice'
@@ -355,24 +356,26 @@ def generate_interview_report(interview):
             responses_text = "\n".join([f"Q: {r.question_text}\nA: {r.answer_text}\nScore: {r.relevance_score+r.accuracy_score+r.clarity_score}/300" for r in responses])
         
         report_prompt = f"""
-You are a Senior Talent Acquisition Lead. Summarize this technical interview.
+You are an Expert Technical Talent Assessor. Your job is to deeply analyze a candidate's performance in a technical interview and produce a highly detailed, professional evaluation report. 
+Do not use generic placeholder text. The feedback must directly reference the candidate's actual answers.
+
 Job Description: {interview.job.description[:500]}
 Responses:
 {responses_text}{status_note}
 
-Provide:
-1. Overall Score (0-100)
-2. Overall Summary (brief 2-3 sentence overview of the performance)
-3. Strengths
-4. Weaknesses
-5. Recommendation (Hire/Reject/Maybe)
+Provide the following analysis:
+1. Overall Score (0-100) - Based heavily on the individual response scores provided.
+2. Overall Summary - A comprehensive paragraph detailing the candidate's technical communication, depth of knowledge, and how well they matched the role.
+3. Strengths - Provide 2-3 highly specific strengths, directly citing concepts or tools the candidate demonstrated proficiency in.
+4. Weaknesses (Areas of Growth) - Provide 2-3 specific technical or communication areas where the candidate struggled or lacked depth.
+5. Recommendation - Either "Hire", "Reject", or "Shortlist" based purely on their performance.
 
-Return ONLY a JSON object:
+Return ONLY a valid JSON object matching this exact structure, with no markdown or other text:
 {{
     "overall_score": 85,
-    "overall_summary": "A brief overview...",
-    "strengths": "List strengths",
-    "weaknesses": "List weaknesses",
+    "overall_summary": "Detailed summary...",
+    "strengths": "1. Demonstrated strong knowledge in X.\\n2. Effectively communicated Y.",
+    "weaknesses": "1. Lacked depth when discussing A.\\n2. Struggled to articulate B.",
     "recommendation": "Hire"
 }}
 """
@@ -539,8 +542,9 @@ class SubmitAnswerView(APIView):
                     }
                 )
 
-                # Generate Final Report
-                generate_interview_report(interview)
+                # Generate Final Report in background to prevent HTTP timeout
+                import threading
+                threading.Thread(target=generate_interview_report, args=(interview,)).start()
 
                 # Create In-App Notification: Interview Completed
                 try:
@@ -1056,8 +1060,9 @@ class AnomalyLogView(APIView):
                 interview.status = 'malpractice'
                 interview.save()
                 
-                # Generate a report even if terminated due to malpractice
-                generate_interview_report(interview)
+                # Generate a report even if terminated due to malpractice in background
+                import threading
+                threading.Thread(target=generate_interview_report, args=(interview,)).start()
 
             # Broadcast to recruiter
             channel_layer = get_channel_layer()

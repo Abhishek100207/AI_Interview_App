@@ -9,7 +9,9 @@ import {
 import CandidateCard from '@/components/common/CandidateCard';
 import CandidateDeepView from '@/components/candidates/CandidateDeepView';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+import { getApiBaseUrl } from '../config';
+
+const API_BASE = getApiBaseUrl();
 
 const getWorkflowBadge = (status) => {
   if (!status) return null;

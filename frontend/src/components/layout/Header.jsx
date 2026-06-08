@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+import { getApiBaseUrl } from '../../config';
+
+const API_BASE = getApiBaseUrl();
 
 export default function Header() {
   const [hasUnread, setHasUnread] = useState(false);

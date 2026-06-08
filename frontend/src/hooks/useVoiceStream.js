@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { getApiBaseUrl, getWsBaseUrl } from "../config";
 
 const SILENCE_TIMEOUT_MS = 2500;
 
@@ -175,10 +176,7 @@ export default function useVoiceStream({ onSilenceDetected, existingStream } = {
         return;
       }
 
-      const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
-      const urlObj = new URL(API_BASE);
-      const wsProtocol = urlObj.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${wsProtocol}//${urlObj.host}/ws/stt/${sessionToken}/?token=${sessionToken}`;
+      const wsUrl = `${getWsBaseUrl()}/ws/stt/${sessionToken}/?token=${sessionToken}`;
       
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import VoiceInit from '../components/VoiceInit';
 import useVoiceStream from '../hooks/useVoiceStream';
+import { getApiBaseUrl } from '../config';
 
 const ActiveInterview = () => {
   const navigate = useNavigate();
@@ -41,9 +42,14 @@ const ActiveInterview = () => {
   });
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
-  const [tabSwitchCount, setTabSwitchCount] = useState(0);
   const [warningMessage, setWarningMessage] = useState(null);
   const [terminationMessage, setTerminationMessage] = useState(null);
+  const tabSwitchCountRef = useRef(0);
+  const isCompleteRef = useRef(false);
+
+  useEffect(() => {
+    isCompleteRef.current = isComplete;
+  }, [isComplete]);
   const [model, setModel] = useState(null);
   const [mediaStream, setMediaStream] = useState(null);
 
@@ -96,7 +102,7 @@ const ActiveInterview = () => {
       if (token && !isComplete) {
         const formData = new FormData();
         formData.append('token', token);
-        navigator.sendBeacon(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1'}/interviews/abandon-session/`, formData);
+        navigator.sendBeacon(`${getApiBaseUrl()}/interviews/abandon-session/`, formData);
       }
     };
     window.addEventListener('unload', handleUnload);
@@ -163,7 +169,7 @@ const ActiveInterview = () => {
         formData.append('image', imageBlob, 'snapshot.png');
       }
 
-      const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+      const API_BASE = getApiBaseUrl();
       await fetch(`${API_BASE}/interviews/anomaly/`, {
         method: 'POST',
         body: formData,
@@ -175,9 +181,9 @@ const ActiveInterview = () => {
 
   useEffect(() => {
     const handleVisibilityChange = () => {
-      if (document.hidden && !isComplete && !terminationMessage) {
-        const newCount = tabSwitchCount + 1;
-        setTabSwitchCount(newCount);
+      if (document.hidden && !isCompleteRef.current && !terminationMessage) {
+        tabSwitchCountRef.current += 1;
+        const newCount = tabSwitchCountRef.current;
         
         const willTerminate = newCount >= 3;
         const captureAndReport = () => {
@@ -212,7 +218,7 @@ const ActiveInterview = () => {
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, [isComplete, terminationMessage, navigate, tabSwitchCount]);
+  }, [terminationMessage, navigate]);
 
   useEffect(() => {
     // Disabled object detection completely to prevent main thread freezing.

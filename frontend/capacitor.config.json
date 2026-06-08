@@ -1,5 +1,9 @@
 {
   "appId": "com.company.aiinterview",
   "appName": "AI Interview Platform",
-  "webDir": "dist"
+  "webDir": "dist",
+  "server": {
+    "cleartext": true,
+    "androidScheme": "http"
+  }
 }
